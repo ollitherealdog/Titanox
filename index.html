@@ -162,7 +162,8 @@ body.chatmode #chat{display:flex}
 <script>
 const KEY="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";
 const URL_="https://api.groq.com/openai/v1/chat/completions";
-const MODEL="llama-3.3-70b-versatile";
+const MODELS=["openai/gpt-oss-120b","openai/gpt-oss-20b","qwen/qwen3.8-27b"];
+let okModel=null;
 const LIMIT_MSG="Ich kann gerade nicht zeichnen. Bitte warte einfach 5 Minuten oder so.";
 const MATH_RE=/mathe|term\b|terme|gleichung|rechn|bruch|brüche|funktion|ableit|integral|geometrie|dreieck|parabel|wurzel|potenz|prozent|addier|subtrahier|multiplizier|dividier|\d\s*[+\-*/×:÷x]\s*\d|x\s*=|=\s*\d/i;
 const $=id=>document.getElementById(id);
@@ -177,13 +178,32 @@ const WB_SYS=`Du bist TITANOX, eine brillante KI auf einem Whiteboard. Du antwor
 Bei reinen Fragen zeichne ein hilfreiches Schema. Bei "weiter", "ergänze" o. Ä. übernimm das bisherige SVG und erweitere es.`;
 const CHAT_SYS="Du bist TITANOX, eine freundliche, schlaue und witzige KI. Antworte auf Deutsch, klar und hilfreich. Du darfst **fett**, `code` und Codeblöcke verwenden.";
 
-async function call(messages,json){
-  const body={model:MODEL,messages,temperature:json?0.6:0.7,max_tokens:json?4500:1500};
+async function post(model,messages,json,extra){
+  const body=Object.assign({model,messages,temperature:json?0.6:0.7,max_tokens:json?8000:3000},extra||{});
   if(json)body.response_format={type:"json_object"};
-  const r=await fetch(URL_,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+KEY},body:JSON.stringify(body)});
-  if(r.status===429||r.status===413)throw new Error("limit");
-  if(!r.ok)throw new Error("http"+r.status);
-  return (await r.json()).choices[0].message.content;
+  return fetch(URL_,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+KEY},body:JSON.stringify(body)});
+}
+async function call(messages,json){
+  const list=okModel?[okModel]:MODELS;let last="?";
+  for(const m of list){
+    let r;
+    try{
+      r=await post(m,messages,json,m.startsWith("openai/")?{reasoning_effort:"low"}:{});
+      if(r.status===400)r=await post(m,messages,json,{});
+      if(r.status===400&&json){r=await post(m,messages,false,{});}
+    }catch(e){throw new Error("netz");}
+    if(r.status===401||r.status===403)throw new Error("key");
+    if(r.status===429||r.status===413)throw new Error("limit");
+    if(r.ok){const d=await r.json();okModel=m;return d.choices[0].message.content||"";}
+    last=r.status;
+  }
+  throw new Error("http"+last);
+}
+function parseJson(raw){
+  try{return JSON.parse(raw)}catch{}
+  const a=raw.indexOf("{"),b=raw.lastIndexOf("}");
+  if(a>=0&&b>a){try{return JSON.parse(raw.slice(a,b+1))}catch{}}
+  throw new Error("parse");
 }
 
 /* Hilfen */
@@ -289,7 +309,7 @@ async function ask(text){
       setState("denkt nach","think");$("think").classList.add("on");
       const ctx=lastSvg?`\nAktuelles SVG auf dem Board:\n${lastSvg.slice(0,4000)}`:"";
       const raw=await call([{role:"system",content:WB_SYS+ctx},...wbHist.slice(-6),{role:"user",content:text}],true);
-      let o;try{o=JSON.parse(raw)}catch{throw new Error("parse")}
+      const o=parseJson(raw);
       $("think").classList.remove("on");
       if(o.theme)setTheme(o.theme==="math"?"math":"plain");
       if(o.svg)drawSvg(o.svg);
@@ -304,7 +324,7 @@ async function ask(text){
     }
   }catch(e){
     $("think").classList.remove("on");
-    reply=e.message==="limit"?LIMIT_MSG:"Das hat gerade nicht geklappt. Versuch es bitte gleich nochmal.";
+    reply=e.message==="limit"?LIMIT_MSG:e.message==="key"?"Der API-Key wird abgelehnt (Fehler 401). Prüfe den Key bei Groq.":e.message==="netz"?"Keine Verbindung zu Groq. Öffne die Datei direkt im Browser und prüfe dein Internet.":"Das hat gerade nicht geklappt ("+e.message+"). Versuch es bitte gleich nochmal.";
     if(mode==="wb")typeInto($("sayTxt"),reply);else addMsg("bot",reply,true);
   }
   setState("bereit","");
