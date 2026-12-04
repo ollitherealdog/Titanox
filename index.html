@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TITANOX</title>
+<style>
+:root{--bg:#12102b;--panel:#1c1941;--line:#2e2a63;--ink:#f1efff;--dim:#9a96cf;--a:#3dd6f5;--b:#ff5c7a;--hand:"Segoe Script","Bradley Hand","Snell Roundhand","Brush Script MT",cursive}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:var(--bg);color:var(--ink);font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;overflow:hidden}
+.aurora{position:fixed;inset:0;overflow:hidden;z-index:0;pointer-events:none}
+.aurora i{position:absolute;width:60vmax;height:60vmax;border-radius:50%;filter:blur(90px);opacity:.28;animation:drift 18s ease-in-out infinite alternate}
+.aurora i:nth-child(1){background:#3dd6f5;left:-20vmax;top:-20vmax}
+.aurora i:nth-child(2){background:#ff5c7a;right:-25vmax;bottom:-25vmax;animation-delay:-9s}
+@keyframes drift{to{transform:translate(12vmax,8vmax) scale(1.2)}}
+#app{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0)}
+header{display:flex;align-items:center;justify-content:space-between;padding:10px 14px}
+.logo{font-family:var(--hand);font-weight:700;font-size:24px;background:linear-gradient(90deg,var(--a),var(--b));-webkit-background-clip:text;background-clip:text;color:transparent}
+.icon{background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:12px;width:40px;height:40px;font-size:18px;cursor:pointer;transition:transform .15s,background .2s,border-color .2s}
+.icon:hover{border-color:var(--a)}.icon:active{transform:scale(.88)}
+.icon.on{background:var(--b);border-color:var(--b);animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 9px rgba(255,92,122,.18)}}
+main{flex:1;min-height:0;display:flex;flex-direction:column;padding:0 12px calc(12px + env(safe-area-inset-bottom,0));gap:10px}
+.hidden{display:none!important}
+
+/* Board */
+#bw{flex:1;min-height:0;position:relative;border-radius:18px;overflow:hidden;background:#fff;box-shadow:0 10px 40px rgba(0,0,0,.45);animation:rise .8s .1s both}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+#board{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+#sheet{position:relative;min-height:100%}
+#sheet::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .9s;
+ background-image:linear-gradient(#dfe6ee 1px,transparent 1px),linear-gradient(90deg,#dfe6ee 1px,transparent 1px);background-size:28px 28px}
+#sheet.math::before{opacity:1}
+#sheet svg{position:relative;width:100%;height:auto;display:block}
+#hint{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:#8b8ba3;text-align:center;padding:24px;pointer-events:none}
+#hint p{font-family:var(--hand);font-size:22px;color:#6c6c88}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;pointer-events:auto}
+.chip{border:1.5px solid #cfd3ee;background:#fff;color:#3b3a66;border-radius:99px;padding:8px 14px;font-size:14px;cursor:pointer;animation:pop .5s cubic-bezier(.2,1.5,.4,1) both;transition:transform .15s,background .2s}
+.chip:hover{background:#eef6ff;transform:translateY(-2px)}
+.chips .chip:nth-child(1){animation-delay:.2s}.chips .chip:nth-child(2){animation-delay:.3s}.chips .chip:nth-child(3){animation-delay:.4s}.chips .chip:nth-child(4){animation-delay:.5s}
+.draw{stroke-dasharray:1;stroke-dashoffset:1;animation:dr .9s ease both}
+@keyframes dr{from{stroke-dashoffset:1;opacity:0}12%{opacity:1}to{stroke-dashoffset:0;opacity:1}}
+.fade{animation:fd .6s ease both}
+@keyframes fd{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+#dl{position:absolute;right:12px;bottom:12px;border:0;border-radius:99px;padding:11px 16px;font-weight:800;font-size:14px;color:#12102b;background:linear-gradient(135deg,var(--a),var(--b));cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.3);animation:pop .5s cubic-bezier(.2,1.5,.4,1) both;transition:transform .15s}
+#dl:active{transform:scale(.93)}
+#think{position:absolute;left:50%;top:12px;transform:translate(-50%,-70px);background:rgba(18,16,43,.92);color:#fff;padding:8px 16px;border-radius:99px;font-size:14px;transition:transform .4s cubic-bezier(.2,1.4,.4,1);display:flex;gap:8px;align-items:center;z-index:3}
+#think.on{transform:translate(-50%,0)}
+#think b{display:inline-block;animation:scribble .35s infinite alternate ease-in-out}
+@keyframes scribble{from{transform:translate(-8px,2px) rotate(-8deg)}to{transform:translate(8px,-3px) rotate(8deg)}}
+
+/* AI panel */
+#ai{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:10px;display:flex;flex-direction:column;gap:8px;transition:border-color .3s,box-shadow .3s;animation:rise .8s .25s both}
+#ai.think{animation:glow 1.2s infinite}
+@keyframes glow{0%,100%{border-color:var(--a);box-shadow:0 0 0 0 rgba(61,214,245,.35)}50%{border-color:var(--b);box-shadow:0 0 22px 2px rgba(255,92,122,.3)}}
+.head{display:flex;align-items:center;gap:8px;font-size:13px}
+.head b{letter-spacing:.12em}.head small{color:var(--dim);margin-left:auto}
+.orb{display:inline-block;flex:none;width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#fff,var(--a) 40%,var(--b));box-shadow:0 0 12px var(--a);animation:breathe 2.6s infinite ease-in-out}
+#ai.think .orb{animation-duration:.5s}
+@keyframes breathe{50%{transform:scale(1.35);box-shadow:0 0 20px var(--b)}}
+#say{font-size:14px;line-height:1.45;max-height:20vh;overflow:auto}
+.row{display:flex;gap:8px;align-items:center}
+input[type=text]{flex:1;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:12px;color:var(--ink);padding:11px 12px;font-size:15px;outline:none;transition:border-color .2s,box-shadow .2s}
+input[type=text]:focus{border-color:var(--a);box-shadow:0 0 0 3px rgba(61,214,245,.15)}
+.send{background:linear-gradient(135deg,var(--a),var(--b));border:0;color:#12102b;font-weight:900}
+
+/* Chat */
+#chat{flex:1;min-height:0;overflow:auto;display:none;flex-direction:column;gap:12px;padding:6px 2px;scroll-behavior:smooth}
+.row2{display:flex;gap:8px;align-items:flex-end;max-width:92%;animation:slide .45s cubic-bezier(.2,1.3,.4,1) both}
+.row2.me{align-self:flex-end;flex-direction:row-reverse;animation-name:slideR}
+@keyframes slide{from{opacity:0;transform:translateX(-30px) scale(.9)}to{opacity:1;transform:none}}
+@keyframes slideR{from{opacity:0;transform:translateX(30px) scale(.9)}to{opacity:1;transform:none}}
+.av{width:26px;height:26px;margin-bottom:4px}
+.msg{padding:10px 13px;border-radius:18px;font-size:15px;line-height:1.5;white-space:pre-wrap;word-break:break-word;position:relative}
+.msg.me{background:linear-gradient(135deg,#4b3fe0,#8a3fe0);border-bottom-right-radius:5px}
+.msg.bot{background:var(--panel);border:1px solid var(--line);border-bottom-left-radius:5px}
+.msg pre{background:#0c0a20;border-radius:10px;padding:10px;margin:6px 0;overflow:auto;font-size:13px;white-space:pre}
+.msg code{background:#0c0a20;padding:1px 5px;border-radius:5px;font-size:13px}
+.cp{background:none;border:0;color:var(--dim);cursor:pointer;font-size:14px;align-self:center;opacity:0;transition:opacity .2s}
+.row2:hover .cp,.row2:active .cp{opacity:1}
+.typing{display:flex;gap:5px;padding:14px}
+.typing span{width:8px;height:8px;border-radius:50%;background:linear-gradient(var(--a),var(--b));animation:bn 1s infinite}
+.typing span:nth-child(2){animation-delay:.15s}.typing span:nth-child(3){animation-delay:.3s}
+@keyframes bn{50%{transform:translateY(-7px);opacity:.4}}
+#welcome{margin:auto;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;padding:10px}
+#welcome .orb{width:64px;height:64px;animation:float 3s infinite ease-in-out;box-shadow:0 0 40px var(--a)}
+@keyframes float{50%{transform:translateY(-12px) scale(1.06);box-shadow:0 0 60px var(--b)}}
+#welcome h2{font-family:var(--hand);font-size:28px;animation:fd .8s .1s both}
+#welcome p{color:var(--dim);animation:fd .8s .3s both}
+#welcome .chip{background:var(--panel);border-color:var(--line);color:var(--ink)}
+#welcome .chip:hover{background:var(--line)}
+body.chatmode #bw,body.chatmode #say{display:none}
+body.chatmode #chat{display:flex}
+@keyframes pop{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
+
+/* Menü */
+#menu{position:absolute;right:14px;top:calc(56px + env(safe-area-inset-top,0));background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px;display:none;z-index:6;min-width:220px}
+#menu.open{display:block;animation:pop .25s cubic-bezier(.2,1.5,.4,1) both;transform-origin:top right}
+#menu button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--ink);padding:11px 12px;border-radius:10px;font-size:15px;cursor:pointer}
+#menu button:hover,#menu button.act{background:var(--line)}
+
+/* Intro */
+#splash{position:fixed;inset:0;background:var(--bg);z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;transition:opacity .8s,visibility .8s}
+#splash.out{opacity:0;visibility:hidden}
+.pw{position:relative;display:inline-block;padding:0 8px}
+.write{display:inline-block;font-family:var(--hand);font-weight:700;font-size:clamp(44px,15vw,84px);line-height:1.25;padding:0 .1em;
+ background:linear-gradient(90deg,var(--a),var(--b));-webkit-background-clip:text;background-clip:text;color:transparent;clip-path:inset(-10% 100% -10% 0);animation:wr 2.6s .5s cubic-bezier(.45,0,.35,1) forwards}
+@keyframes wr{to{clip-path:inset(-10% 0 -10% 0)}}
+.pen{position:absolute;left:8px;bottom:6px;font-size:38px;line-height:1;animation:pm 2.6s .5s cubic-bezier(.45,0,.35,1) forwards,pf .5s 3.2s forwards;opacity:0}
+.pen span{display:inline-block;transform-origin:0 100%;animation:wob .22s infinite alternate ease-in-out}
+@keyframes pm{0%{left:8px;opacity:1}100%{left:calc(100% - 14px);opacity:1}}
+@keyframes pf{to{opacity:0;transform:translateY(-20px)}}
+@keyframes wob{from{transform:translateY(0) rotate(-6deg)}to{transform:translateY(-14px) rotate(4deg)}}
+#splash svg{width:min(70vw,360px);height:22px}
+#splash path{fill:none;stroke:url(#ug);stroke-width:4;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:dr .8s 3.1s ease forwards}
+#splash .s{color:var(--dim);font-size:15px;opacity:0;animation:fd .8s 3.5s forwards}
+.sp{position:absolute;font-size:20px;opacity:0;animation:spk 1s forwards}
+@keyframes spk{0%{opacity:0;transform:scale(0) rotate(0)}50%{opacity:1;transform:scale(1.3) rotate(90deg)}100%{opacity:0;transform:scale(.6) rotate(180deg) translateY(-20px)}}
+@media (prefers-reduced-motion:reduce){.aurora i,.orb{animation:none}}
+</style>
+</head>
+<body>
+<div class="aurora"><i></i><i></i></div>
+
+<div id="splash" onclick="this.classList.add('out')">
+ <div class="pw"><div class="write">Titanox</div><div class="pen"><span>✏️</span></div>
+  <i class="sp" style="left:12%;top:8%;animation-delay:1.2s">✨</i><i class="sp" style="left:48%;top:-6%;animation-delay:2s">✨</i><i class="sp" style="right:6%;top:10%;animation-delay:3s">✨</i></div>
+ <svg viewBox="0 0 360 22" preserveAspectRatio="none"><defs><linearGradient id="ug"><stop offset="0" stop-color="#3dd6f5"/><stop offset="1" stop-color="#ff5c7a"/></linearGradient></defs><path pathLength="1" d="M6 14C60 4 110 20 180 11S310 4 354 12"/></svg>
+ <div class="s">Dein KI-Whiteboard</div>
+</div>
+
+<div id="app">
+ <header>
+  <div class="logo">Titanox</div>
+  <div class="row"><button class="icon" id="voiceBtn" title="Sprachmodus">🎧</button><button class="icon" id="menuBtn" title="Einstellungen">⚙️</button></div>
+ </header>
+ <div id="menu">
+  <button id="mWb" class="act">🧠 Whiteboard-Modus</button>
+  <button id="mChat">💬 Chat-Modus</button>
+  <button id="mSave">⬇️ Whiteboard als Bild speichern</button>
+  <button id="mClear">🧹 Alles löschen</button>
+ </div>
+ <main>
+  <div id="bw">
+   <div id="board"><div id="sheet"></div></div>
+   <div id="hint"><p>Was soll ich dir aufzeichnen?</p><div class="chips" id="wbChips"></div></div>
+   <div id="think"><b>✏️</b> TITANOX zeichnet …</div>
+   <button id="dl" class="hidden">⬇️ Bild speichern</button>
+  </div>
+  <div id="chat"></div>
+  <div id="ai">
+   <div class="head"><i class="orb"></i><b>TITANOX</b><small id="stat">bereit</small></div>
+   <div id="say"><span id="sayTxt">Bereit. Sag oder schreib mir, was ich erklären oder zeichnen soll.</span></div>
+   <div class="row">
+    <button class="icon" id="micBtn" title="Reinsprechen">🎤</button>
+    <input type="text" id="inp" placeholder="Frag TITANOX …" autocomplete="off">
+    <button class="icon send" id="sendBtn">➤</button>
+   </div>
+  </div>
+ </main>
+</div>
+<script>
+const KEY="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";
+const URL_="https://api.groq.com/openai/v1/chat/completions";
+const MODEL="llama-3.3-70b-versatile";
+const LIMIT_MSG="Ich kann gerade nicht zeichnen. Bitte warte einfach 5 Minuten oder so.";
+const MATH_RE=/mathe|term\b|terme|gleichung|rechn|bruch|brüche|funktion|ableit|integral|geometrie|dreieck|parabel|wurzel|potenz|prozent|addier|subtrahier|multiplizier|dividier|\d\s*[+\-*/×:÷x]\s*\d|x\s*=|=\s*\d/i;
+const $=id=>document.getElementById(id);
+let mode="wb",busy=false,voiceMode=false,rec=null,lastSvg="",wbHist=[],chatHist=[],theme="plain";
+
+setTimeout(()=>$("splash").classList.add("out"),5000);
+
+const WB_SYS=`Du bist TITANOX, eine brillante KI auf einem Whiteboard. Du antwortest IMMER auf Deutsch und AUSSCHLIESSLICH als JSON: {"say":"...","theme":"plain","svg":"..."}.
+"say": gesprochene Erklärung, freundlich, klar, max. 5 Sätze, ohne Markdown und Emojis.
+"theme": "math" wenn es um Mathe, Rechnen, Terme, Gleichungen, Funktionen, Geometrie geht, sonst "plain".
+"svg": ein komplettes <svg viewBox="0 0 800 H" xmlns="http://www.w3.org/2000/svg">. H ist die Höhe zwischen 500 und 1600, je nach Inhalt (das Board ist scrollbar). Regeln: Nur path, line, circle, ellipse, rect, polyline, polygon, text, g. Kein Hintergrund. Strichstärke 3-4, stroke-linecap="round", kräftige schöne Farben (#2b2d42, #ef476f, #118ab2, #06d6a0, #ffd166, #8338ec), Füllungen sparsam und hübsch. Text: font-family="Trebuchet MS,sans-serif", font-size 24-32, Beschriftungen lesbar, nichts überlappt, nichts wird am Rand abgeschnitten. Mathe: Schritt für Schritt untereinander (Zeilenabstand ca. 60), Rechenschritte farbig hervorgehoben, Graphen mit Achsen und Beschriftung. Objekte wie "ein Haus": detailreich und schön (Details, Schatten, Umgebung).
+Bei reinen Fragen zeichne ein hilfreiches Schema. Bei "weiter", "ergänze" o. Ä. übernimm das bisherige SVG und erweitere es.`;
+const CHAT_SYS="Du bist TITANOX, eine freundliche, schlaue und witzige KI. Antworte auf Deutsch, klar und hilfreich. Du darfst **fett**, `code` und Codeblöcke verwenden.";
+
+async function call(messages,json){
+  const body={model:MODEL,messages,temperature:json?0.6:0.7,max_tokens:json?4500:1500};
+  if(json)body.response_format={type:"json_object"};
+  const r=await fetch(URL_,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+KEY},body:JSON.stringify(body)});
+  if(r.status===429||r.status===413)throw new Error("limit");
+  if(!r.ok)throw new Error("http"+r.status);
+  return (await r.json()).choices[0].message.content;
+}
+
+/* Hilfen */
+function typeInto(el,text,done,tick){
+  const my=el._t=(el._t||0)+1;let i=0;el.textContent="";
+  (function step(){if(my!==el._t)return;i=Math.min(text.length,i+2);el.textContent=text.slice(0,i);tick&&tick();
+    if(i<text.length)setTimeout(step,14);else done&&done();})();
+}
+function md(t){
+  const e=t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  return e.replace(/```(?:\w+)?\n?([\s\S]*?)```/g,"<pre>$1</pre>").replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>");
+}
+function setState(txt,cls){$("stat").textContent=txt;$("ai").classList.toggle("think",cls==="think");}
+function chips(list,box){box.innerHTML="";list.forEach(q=>{const b=document.createElement("button");b.className="chip";b.textContent=q;b.onclick=()=>ask(q);box.appendChild(b);});}
+function setTheme(t){theme=t;$("sheet").classList.toggle("math",t==="math");}
+
+/* Whiteboard */
+function cleanSvg(code){
+  const doc=new DOMParser().parseFromString(code,"image/svg+xml");const svg=doc.documentElement;
+  if(!svg||svg.nodeName!=="svg"||doc.querySelector("parsererror"))return null;
+  svg.querySelectorAll("script,foreignObject,image,use,style").forEach(n=>n.remove());
+  svg.querySelectorAll("*").forEach(n=>[...n.attributes].forEach(a=>{if(/^on/i.test(a.name)||/javascript:/i.test(a.value))n.removeAttribute(a.name)}));
+  return svg;
+}
+function drawSvg(code){
+  const svg=cleanSvg(code);if(!svg)return false;
+  if(!svg.getAttribute("viewBox"))svg.setAttribute("viewBox","0 0 800 500");
+  svg.removeAttribute("width");svg.removeAttribute("height");
+  let i=0;
+  svg.querySelectorAll("path,line,circle,ellipse,rect,polyline,polygon,text").forEach(el=>{
+    const d=(i++)*0.1+"s";
+    if(el.tagName==="text")el.classList.add("fade");else{el.setAttribute("pathLength","1");el.classList.add("draw");}
+    el.style.animationDelay=d;
+  });
+  $("sheet").querySelector("svg")?.remove();
+  $("sheet").appendChild(document.importNode(svg,true));
+  $("hint").classList.add("hidden");$("dl").classList.remove("hidden");
+  $("board").scrollTo({top:0,behavior:"smooth"});
+  lastSvg=code;return true;
+}
+function exportPng(){
+  const svg=$("sheet").querySelector("svg");if(!svg){return;}
+  const vb=svg.viewBox.baseVal,W=vb.width||800,H=vb.height||500;
+  const c=svg.cloneNode(true);
+  c.setAttribute("xmlns","http://www.w3.org/2000/svg");c.setAttribute("width",W*2);c.setAttribute("height",H*2);
+  c.querySelectorAll(".draw,.fade").forEach(e=>{e.classList.remove("draw","fade");e.style.animationDelay="";});
+  let bg=`<rect width="${W}" height="${H}" fill="#fff"/>`;
+  if(theme==="math")bg+=`<defs><pattern id="gp" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="#dfe6ee"/></pattern></defs><rect width="${W}" height="${H}" fill="url(#gp)"/>`;
+  const str=new XMLSerializer().serializeToString(c).replace(/(<svg[^>]*>)/,"$1"+bg);
+  const img=new Image();
+  img.onload=()=>{const cv=document.createElement("canvas");cv.width=W*2;cv.height=H*2;
+    cv.getContext("2d").drawImage(img,0,0,W*2,H*2);
+    cv.toBlob(b=>{const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="titanox-whiteboard.png";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);});};
+  img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(str);
+}
+
+/* Chat */
+function scrollChat(){$("chat").scrollTop=1e9;}
+function showWelcome(){
+  $("chat").innerHTML='<div id="welcome"><i class="orb"></i><h2>Hi, ich bin Titanox</h2><p>Frag mich alles, ich helfe dir.</p><div class="chips" id="chChips"></div></div>';
+  chips(["Erzähl mir einen Witz","Erkläre mir Schwarze Löcher","Gib mir eine Lernidee","Schreib ein kurzes Gedicht"],$("chChips"));
+}
+function addMsg(cls,text,typed){
+  $("welcome")?.remove();
+  const row=document.createElement("div");row.className="row2 "+cls;
+  if(cls==="bot")row.innerHTML='<i class="orb av"></i>';
+  const b=document.createElement("div");b.className="msg "+cls;row.appendChild(b);$("chat").appendChild(row);
+  if(cls==="me"){b.textContent=text;}
+  else if(typed){typeInto(b,text,()=>{b.innerHTML=md(text);addCopy(row,text);scrollChat();},scrollChat);}
+  else{b.innerHTML=md(text);addCopy(row,text);}
+  scrollChat();
+}
+function addCopy(row,text){const c=document.createElement("button");c.className="cp";c.textContent="⧉";c.onclick=()=>{navigator.clipboard?.writeText(text);c.textContent="✓";setTimeout(()=>c.textContent="⧉",1200);};row.appendChild(c);}
+function addTyping(){$("welcome")?.remove();const r=document.createElement("div");r.className="row2 bot";r.innerHTML='<i class="orb av"></i><div class="msg bot typing"><span></span><span></span><span></span></div>';$("chat").appendChild(r);scrollChat();return r;}
+
+/* Sprache */
+function speak(t,cb){
+  if(!window.speechSynthesis||!voiceMode){cb&&cb();return;}
+  speechSynthesis.cancel();setState("spricht","");
+  const u=new SpeechSynthesisUtterance(t);u.lang="de-DE";u.onend=u.onerror=()=>cb&&cb();speechSynthesis.speak(u);
+}
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function listen(){
+  if(!SR){typeInto($("sayTxt"),"Spracheingabe wird hier nicht unterstützt. Probier Chrome.");return;}
+  try{rec&&rec.abort()}catch{}
+  rec=new SR();rec.lang="de-DE";rec.interimResults=true;rec.continuous=false;
+  $("micBtn").classList.add("on");setState("hört zu","");
+  let fin="";
+  rec.onresult=e=>{let t="";for(const r of e.results){t+=r[0].transcript;if(r.isFinal)fin=t;}$("inp").value=t;};
+  rec.onend=()=>{$("micBtn").classList.remove("on");setState("bereit","");
+    if(fin)ask(fin);else if(voiceMode&&!busy)setTimeout(()=>voiceMode&&listen(),400);};
+  rec.onerror=e=>{if(e.error==="not-allowed"){voiceMode=false;$("voiceBtn").classList.remove("on");typeInto($("sayTxt"),"Mikrofon-Zugriff ist blockiert. Erlaube ihn im Browser.");}};
+  rec.start();
+}
+
+/* Fragen */
+async function ask(text){
+  text=text.trim();if(!text||busy)return;
+  busy=true;$("inp").value="";let reply="";
+  try{
+    if(mode==="wb"){
+      if(MATH_RE.test(text))setTheme("math");
+      setState("denkt nach","think");$("think").classList.add("on");
+      const ctx=lastSvg?`\nAktuelles SVG auf dem Board:\n${lastSvg.slice(0,4000)}`:"";
+      const raw=await call([{role:"system",content:WB_SYS+ctx},...wbHist.slice(-6),{role:"user",content:text}],true);
+      let o;try{o=JSON.parse(raw)}catch{throw new Error("parse")}
+      $("think").classList.remove("on");
+      if(o.theme)setTheme(o.theme==="math"?"math":"plain");
+      if(o.svg)drawSvg(o.svg);
+      reply=o.say||"Fertig.";
+      typeInto($("sayTxt"),reply);
+      wbHist.push({role:"user",content:text},{role:"assistant",content:reply});
+    }else{
+      addMsg("me",text);chatHist.push({role:"user",content:text});setState("denkt nach","think");
+      const t=addTyping();let a;
+      try{a=await call([{role:"system",content:CHAT_SYS},...chatHist.slice(-12)],false);}finally{t.remove();}
+      reply=a;addMsg("bot",a,true);chatHist.push({role:"assistant",content:a});
+    }
+  }catch(e){
+    $("think").classList.remove("on");
+    reply=e.message==="limit"?LIMIT_MSG:"Das hat gerade nicht geklappt. Versuch es bitte gleich nochmal.";
+    if(mode==="wb")typeInto($("sayTxt"),reply);else addMsg("bot",reply,true);
+  }
+  setState("bereit","");
+  speak(reply,()=>{busy=false;setState("bereit","");if(voiceMode)listen();});
+}
+
+/* Events */
+$("micBtn").onclick=()=>{$("micBtn").classList.contains("on")?rec&&rec.stop():listen();};
+$("voiceBtn").onclick=()=>{
+  voiceMode=!voiceMode;$("voiceBtn").classList.toggle("on",voiceMode);
+  if(voiceMode){typeInto($("sayTxt"),"Sprachmodus an. Ich höre zu.");listen();}
+  else{try{rec&&rec.abort()}catch{};window.speechSynthesis&&speechSynthesis.cancel();typeInto($("sayTxt"),"Sprachmodus aus.");}
+};
+$("sendBtn").onclick=()=>ask($("inp").value);
+$("inp").addEventListener("keydown",e=>{if(e.key==="Enter")ask($("inp").value);});
+$("menuBtn").onclick=e=>{e.stopPropagation();$("menu").classList.toggle("open");};
+document.addEventListener("click",()=>$("menu").classList.remove("open"));
+function setMode(m){mode=m;document.body.classList.toggle("chatmode",m==="chat");
+  $("mWb").classList.toggle("act",m==="wb");$("mChat").classList.toggle("act",m==="chat");
+  $("inp").placeholder=m==="wb"?"Frag TITANOX …":"Schreib mit TITANOX …";
+  $("mSave").classList.toggle("hidden",m==="chat");}
+$("mWb").onclick=()=>setMode("wb");$("mChat").onclick=()=>setMode("chat");
+$("mSave").onclick=exportPng;$("dl").onclick=exportPng;
+$("mClear").onclick=()=>{lastSvg="";wbHist=[];chatHist=[];setTheme("plain");
+  $("sheet").querySelector("svg")?.remove();$("hint").classList.remove("hidden");$("dl").classList.add("hidden");
+  showWelcome();typeInto($("sayTxt"),"Alles gelöscht. Was als Nächstes?");};
+chips(["Mal mir ein Haus","Erkläre die Bruchrechnung","Löse 2x + 6 = 14","Wie funktioniert Photosynthese?"],$("wbChips"));
+showWelcome();
+</script>
+</body>
+</html>
