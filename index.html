@@ -43,8 +43,6 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:0 12px calc(
 @keyframes dr{from{stroke-dashoffset:1;opacity:0}12%{opacity:1}to{stroke-dashoffset:0;opacity:1}}
 .fade{animation:fd .6s ease both}
 @keyframes fd{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-#dl{position:absolute;right:12px;bottom:12px;border:0;border-radius:99px;padding:11px 16px;font-weight:800;font-size:14px;color:#12102b;background:linear-gradient(135deg,var(--a),var(--b));cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.3);animation:pop .5s cubic-bezier(.2,1.5,.4,1) both;transition:transform .15s}
-#dl:active{transform:scale(.93)}
 #think{position:absolute;left:50%;top:12px;transform:translate(-50%,-70px);background:rgba(18,16,43,.92);color:#fff;padding:8px 16px;border-radius:99px;font-size:14px;transition:transform .4s cubic-bezier(.2,1.4,.4,1);display:flex;gap:8px;align-items:center;z-index:3}
 #think.on{transform:translate(-50%,0)}
 #think b{display:inline-block;animation:scribble .35s infinite alternate ease-in-out}
@@ -101,7 +99,7 @@ body.chatmode #chat{display:flex}
 #menu button:hover,#menu button.act{background:var(--line)}
 
 /* Intro */
-#splash{position:fixed;inset:0;background:var(--bg);z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;transition:opacity .8s,visibility .8s}
+#splash{position:fixed;inset:0;background:transparent;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;transition:opacity .8s,visibility .8s}
 #splash.out{opacity:0;visibility:hidden}
 .pw{position:relative;display:inline-block;padding:0 8px}
 .write{display:inline-block;font-family:var(--hand);font-weight:700;font-size:clamp(44px,15vw,84px);line-height:1.25;padding:0 .1em;
@@ -124,12 +122,20 @@ body.chatmode #chat{display:flex}
 #dbg textarea{flex:1;min-height:200px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px;font-size:12px;font-family:monospace;resize:none}
 #dbg .row button{flex:1;border:0;border-radius:12px;padding:11px;font-weight:700;cursor:pointer;background:var(--line);color:var(--ink)}
 #dbg .row button.p{background:linear-gradient(135deg,var(--a),var(--b));color:#12102b}
+#splash::before{content:"";position:absolute;inset:0;background:var(--bg);transition:opacity .6s}
+#splash.fly::before{opacity:0}
+#splash.fly .pen,#splash.fly svg,#splash.fly .s,#splash.fly .sp{opacity:0!important;transition:opacity .2s}
+.logo{opacity:0;transition:opacity .3s}body.ready .logo{opacity:1}
+#sheet{padding-bottom:45vh}.blk{position:relative}
+#dpen{position:absolute;z-index:4;font-size:30px;line-height:1;pointer-events:none;transform:translate(-4px,-88%);transform-origin:0 100%;animation:penw .22s infinite alternate ease-in-out;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+@keyframes penw{from{rotate:-9deg}to{rotate:6deg}}
+#skip{position:absolute;right:12px;bottom:12px;z-index:4;border:0;border-radius:99px;padding:9px 14px;font-weight:700;font-size:13px;background:rgba(18,16,43,.88);color:#fff;cursor:pointer;animation:pop .4s both}
 </style>
 </head>
 <body>
 <div class="aurora"><i></i><i></i></div>
 
-<div id="splash" onclick="this.classList.add('out')">
+<div id="splash" onclick="fly()">
  <div class="pw"><div class="write">Titanox</div><div class="pen"><span>✏️</span></div>
   <i class="sp" style="left:12%;top:8%;animation-delay:1.2s">✨</i><i class="sp" style="left:48%;top:-6%;animation-delay:2s">✨</i><i class="sp" style="right:6%;top:10%;animation-delay:3s">✨</i></div>
  <svg viewBox="0 0 360 22" preserveAspectRatio="none"><defs><linearGradient id="ug"><stop offset="0" stop-color="#3dd6f5"/><stop offset="1" stop-color="#ff5c7a"/></linearGradient></defs><path pathLength="1" d="M6 14C60 4 110 20 180 11S310 4 354 12"/></svg>
@@ -147,7 +153,8 @@ body.chatmode #chat{display:flex}
  <div id="menu">
   <button id="mWb" class="act">🧠 Whiteboard-Modus</button>
   <button id="mChat">💬 Chat-Modus</button>
-  <button id="mSave">⬇️ Whiteboard als Bild speichern</button>
+  <button id="mSave">📷 In Galerie speichern</button>
+  <button id="mWeb">🌐 Websuche: an</button>
   <button id="mDbg">🐞 Fehler-Info</button>
   <button id="mClear">🧹 Alles löschen</button>
  </div>
@@ -155,8 +162,8 @@ body.chatmode #chat{display:flex}
   <div id="bw">
    <div id="board"><div id="sheet"></div></div>
    <div id="hint"><p>Was soll ich dir aufzeichnen?</p><div class="chips" id="wbChips"></div></div>
-   <div id="think"><b>✏️</b> TITANOX zeichnet …</div>
-   <button id="dl" class="hidden">⬇️ Bild speichern</button>
+   <div id="think"><b>✏️</b> <span id="thinkTxt"></span></div>
+   <button id="skip" class="hidden">⏩ Überspringen</button><div id="dpen" class="hidden">✏️</div>
   </div>
   <div id="chat"></div>
   <div id="ai">
@@ -178,16 +185,22 @@ let okModel=null;
 const LIMIT_MSG="Ich kann gerade nicht zeichnen. Bitte warte einfach 5 Minuten oder so.";
 const MATH_RE=/mathe|term\b|terme|gleichung|rechn|bruch|brüche|funktion|ableit|integral|geometrie|dreieck|parabel|wurzel|potenz|prozent|addier|subtrahier|multiplizier|dividier|\d\s*[+\-*/×:÷x]\s*\d|x\s*=|=\s*\d/i;
 const $=id=>document.getElementById(id);
-let mode="wb",busy=false,voiceMode=false,rec=null,lastSvg="",wbHist=[],chatHist=[],theme="plain";
+let mode="wb",busy=false,voiceMode=false,rec=null,webOn=true,skip=false,wbHist=[],chatHist=[],theme="plain";
 
-setTimeout(()=>$("splash").classList.add("out"),5000);
+setTimeout(fly,3400);
 
-const WB_SYS=`Du bist TITANOX, eine brillante KI auf einem Whiteboard. Du antwortest IMMER auf Deutsch und AUSSCHLIESSLICH als JSON: {"say":"...","theme":"plain","svg":"..."}.
-"say": gesprochene Erklärung, freundlich, klar, max. 5 Sätze, ohne Markdown und Emojis.
-"theme": "math" wenn es um Mathe, Rechnen, Terme, Gleichungen, Funktionen, Geometrie geht, sonst "plain".
-"svg": ein komplettes <svg viewBox="0 0 800 H" xmlns="http://www.w3.org/2000/svg">. H ist die Höhe zwischen 500 und 1600, je nach Inhalt (das Board ist scrollbar). Regeln: Nur path, line, circle, ellipse, rect, polyline, polygon, text, g. Kein Hintergrund. Strichstärke 3-4, stroke-linecap="round", kräftige schöne Farben (#2b2d42, #ef476f, #118ab2, #06d6a0, #ffd166, #8338ec), Füllungen sparsam und hübsch. Text: font-family="Trebuchet MS,sans-serif", font-size 24-32, Beschriftungen lesbar, nichts überlappt, nichts wird am Rand abgeschnitten. Mathe: Schritt für Schritt untereinander (Zeilenabstand ca. 60), Rechenschritte farbig hervorgehoben, Graphen mit Achsen und Beschriftung. Objekte wie "ein Haus": detailreich und schön (Details, Schatten, Umgebung).
-Bei reinen Fragen zeichne ein hilfreiches Schema. Bei "weiter", "ergänze" o. Ä. übernimm das bisherige SVG und erweitere es.`;
-const CHAT_SYS="Du bist TITANOX, eine freundliche, schlaue und witzige KI. Antworte auf Deutsch, klar und hilfreich. Du darfst **fett**, `code` und Codeblöcke verwenden.";
+const PLAN_SYS=`Du bist TITANOX, ein Meister-Illustrator und Lehrer auf einem unendlich großen Whiteboard. Der Nutzer will etwas erklärt und/oder gezeichnet haben. Antworte NUR als JSON: {"theme":"math" oder "plain","needs_search":true oder false,"query":"Suchanfrage oder leer","height":Zahl zwischen 600 und 3000,"plan":"..."}.
+theme "math" bei Mathe, Rechnen, Terme, Gleichungen, Funktionen, Geometrie, sonst "plain".
+needs_search nur true, wenn aktuelle oder sehr spezielle Fakten nötig sind (Neuigkeiten, aktuelle Produkte, Zahlen, Personen) und du unsicher bist.
+plan: ausführlicher Bauplan auf Deutsch (max. 250 Wörter): Komposition in Zonen mit ungefähren Koordinaten (Fläche 800 breit, Höhe = height), alle Objekte und Details, Beschriftungen, Farbpalette, Reihenfolge des Malens (erst große Umrisse, dann Flächen und Details, zuletzt Text).
+Bei "detailliert", "wie wird ... gebaut oder gemacht" oder "was ist drin" plane ein Schnittbild oder eine Explosionsdarstellung mit nummerierten Teilen und Legende (Haus: Fundament, Wände, Dach, Leitungen, Dämmung, Fenster; iPhone: Display, Akku, Platine mit Chip, Kameras, Lautsprecher, Gehäuse).
+Bei Kombinationen (z. B. Keks plus Mathe) verbinde Objekt und Erklärung (z. B. Keks in gleiche Teile geteilt für Brüche). Mathe: Rechenschritte untereinander, Zeilenabstand ca. 60, Graphen mit Achsen.`;
+const DRAW_SYS=`Du bist TITANOX, Meister-Illustrator und Lehrer. Du bekommst eine Anfrage, eine Höhe H und einen Bauplan (evtl. mit Web-Fakten). Setze ihn PERFEKT um. Antworte NUR als JSON: {"say":"...","svg":"..."}.
+say: gesprochene Erklärung auf Deutsch, klar und freundlich, ohne Markdown und Emojis. Normal 3-6 Sätze; bei "detailliert", "wie wird gemacht" oder "was ist drin" 8-14 Sätze, die jedes Teil der Zeichnung der Reihe nach erklären.
+svg: ein komplettes <svg viewBox="0 0 800 H" xmlns="http://www.w3.org/2000/svg">. Erlaubt: path, line, circle, ellipse, rect, polyline, polygon, text, g, defs mit linearGradient. Kein Hintergrund. Die REIHENFOLGE der Elemente ist die Reihenfolge des Malens: erst Umrisse, dann Flächen und Details, Beschriftungen jeweils zuletzt.
+Qualität: viele saubere Details, stimmige Proportionen, dunkle Konturen (#2b2d42, Strichstärke 2-4, stroke-linecap="round" und stroke-linejoin="round"), satte schöne Farben (#ef476f, #118ab2, #06d6a0, #ffd166, #8338ec, #f4a261), Schatten und Lichter mit zweiter Farbe, nichts am Rand abgeschnitten. Text: font-family="Trebuchet MS,sans-serif", Größe 22-32, gut lesbar, nichts überlappt, Beschriftungen mit Linien zu den Teilen. Alles innerhalb 800 x H.`;
+const RESEARCH_SYS="Du bist ein Recherche-Assistent. Suche im Web nach der Anfrage und fasse die wichtigsten, aktuellen Fakten auf Deutsch knapp zusammen (max. 250 Wörter, nur Fakten).";
+const CHAT_SYS="Du bist TITANOX, eine freundliche, schlaue und witzige KI. Antworte auf Deutsch, klar und hilfreich. Nutze die Websuche, wenn es um Aktuelles oder Dinge geht, bei denen du unsicher bist. Du darfst **fett**, `code` und Codeblöcke verwenden.";
 
 const DBG=[];
 function log(t){DBG.push(new Date().toLocaleTimeString()+"  "+t);}
@@ -197,16 +210,20 @@ async function post(model,messages,json,extra){
   if(json)body.response_format={type:"json_object"};
   return fetch(URL_,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+KEY},body:JSON.stringify(body)});
 }
-async function tryModel(m,messages,json){
-  let r=await post(m,messages,json,m.startsWith("openai/")?{reasoning_effort:"low"}:{});
-  if(r.status===400){log(m+" 400: "+(await r.clone().text()).slice(0,300));r=await post(m,messages,json,{});}
-  if(r.status===400&&json){log(m+" 400 ohne Extras: "+(await r.clone().text()).slice(0,300));r=await post(m,messages,false,{});}
+async function tryModel(m,messages,json,opts){
+  const ex={},ex2={};
+  if(opts.max){ex.max_tokens=opts.max;ex2.max_tokens=opts.max;}
+  if(m.startsWith("openai/")){ex.reasoning_effort=opts.effort||"low";
+    if(opts.search){ex.tools=[{type:"browser_search"}];if(opts.force)ex.tool_choice="required";}}
+  let r=await post(m,messages,json,ex);
+  if(r.status===400){log(m+" 400: "+(await r.clone().text()).slice(0,300));r=await post(m,messages,json,ex2);}
+  if(r.status===400&&json){log(m+" 400 ohne Extras: "+(await r.clone().text()).slice(0,300));r=await post(m,messages,false,ex2);}
   return r;
 }
-async function runModels(list,messages,json){
+async function runModels(list,messages,json,opts){
   for(const m of list){
     let r;
-    try{r=await tryModel(m,messages,json);}catch(e){log("Netzwerkfehler bei "+m+": "+e);throw new Error("netz");}
+    try{r=await tryModel(m,messages,json,opts);}catch(e){log("Netzwerkfehler bei "+m+": "+e);throw new Error("netz");}
     if(r.ok){const d=await r.json();okModel=m;return d.choices[0].message.content||"";}
     const t=(await r.text()).slice(0,400);log(m+" → "+r.status+" "+t);
     if(r.status===401||r.status===403)throw new Error("key");
@@ -215,8 +232,8 @@ async function runModels(list,messages,json){
   }
   return null;
 }
-async function call(messages,json){
-  let res=await runModels(okModel?[okModel]:MODELS,messages,json);
+async function call(messages,json,opts={}){
+  let res=await runModels(okModel?[okModel]:MODELS,messages,json,opts);
   if(res!==null)return res;
   try{
     const lr=await fetch(MODELS_URL,{headers:{Authorization:"Bearer "+KEY}});
@@ -224,7 +241,7 @@ async function call(messages,json){
     if(lr.ok){
       const ids=(await lr.json()).data.map(x=>x.id).filter(id=>/gpt-oss|qwen|llama|kimi|gemma/i.test(id)&&!/guard|whisper|tts|orpheus|safeguard/i.test(id)&&!MODELS.includes(id));
       log("Gefundene Modelle: "+ids.join(", "));
-      res=await runModels(ids.slice(0,6),messages,json);
+      res=await runModels(ids.slice(0,6),messages,json,opts);
       if(res!==null)return res;
     }
   }catch(e){if(["key","limit","netz"].includes(e.message))throw e;log("Modellliste Fehler: "+e);}
@@ -251,6 +268,21 @@ async function selfTest(){
 }
 function showDbg(){$("dbgTxt").value=DBG.length?DBG.join("\n"):"Noch keine Fehler. Tippe auf „Verbindung testen“.";$("dbg").classList.add("open");$("dbgTxt").scrollTop=1e9;}
 
+/* Intro: Logo fliegt in die Ecke */
+let flown=false;
+function fly(){
+  if(flown)return;flown=true;
+  const sp=$("splash"),pw=sp.querySelector(".pw"),w=sp.querySelector(".write"),lg=document.querySelector(".logo");
+  const a=w.getBoundingClientRect(),b=lg.getBoundingClientRect();
+  w.style.animation="none";w.style.clipPath="none";
+  const sc=b.width/a.width;
+  const dx=(b.left+b.width/2)-(a.left+a.width/2),dy=(b.top+b.height/2)-(a.top+a.height/2);
+  sp.classList.add("fly");
+  pw.style.transition="transform .7s cubic-bezier(.7,0,.2,1)";
+  pw.style.transform=`translate(${dx}px,${dy}px) scale(${sc})`;
+  setTimeout(()=>{document.body.classList.add("ready");sp.classList.add("out");},700);
+}
+
 /* Hilfen */
 function typeInto(el,text,done,tick){
   const my=el._t=(el._t||0)+1;let i=0;el.textContent="";
@@ -265,7 +297,7 @@ function setState(txt,cls){$("stat").textContent=txt;$("ai").classList.toggle("t
 function chips(list,box){box.innerHTML="";list.forEach(q=>{const b=document.createElement("button");b.className="chip";b.textContent=q;b.onclick=()=>ask(q);box.appendChild(b);});}
 function setTheme(t){theme=t;$("sheet").classList.toggle("math",t==="math");}
 
-/* Whiteboard */
+/* Whiteboard (unendlich: Blöcke werden untereinander gemalt) */
 function cleanSvg(code){
   const doc=new DOMParser().parseFromString(code,"image/svg+xml");const svg=doc.documentElement;
   if(!svg||svg.nodeName!=="svg"||doc.querySelector("parsererror"))return null;
@@ -273,36 +305,75 @@ function cleanSvg(code){
   svg.querySelectorAll("*").forEach(n=>[...n.attributes].forEach(a=>{if(/^on/i.test(a.name)||/javascript:/i.test(a.value))n.removeAttribute(a.name)}));
   return svg;
 }
-function drawSvg(code){
-  const svg=cleanSvg(code);if(!svg)return false;
-  if(!svg.getAttribute("viewBox"))svg.setAttribute("viewBox","0 0 800 500");
-  svg.removeAttribute("width");svg.removeAttribute("height");
-  let i=0;
-  svg.querySelectorAll("path,line,circle,ellipse,rect,polyline,polygon,text").forEach(el=>{
-    const d=(i++)*0.1+"s";
-    if(el.tagName==="text")el.classList.add("fade");else{el.setAttribute("pathLength","1");el.classList.add("draw");}
-    el.style.animationDelay=d;
-  });
-  $("sheet").querySelector("svg")?.remove();
-  $("sheet").appendChild(document.importNode(svg,true));
-  $("hint").classList.add("hidden");$("dl").classList.remove("hidden");
-  $("board").scrollTo({top:0,behavior:"smooth"});
-  lastSvg=code;return true;
+function anim(ms,fn){
+  return new Promise(res=>{const t0=performance.now();
+    (function f(t){if(skip){fn(1);return res();}
+      const p=Math.min(1,(t-t0)/Math.max(ms,1));fn(p);p<1?requestAnimationFrame(f):res();})(t0);});
 }
-function exportPng(){
-  const svg=$("sheet").querySelector("svg");if(!svg){return;}
-  const vb=svg.viewBox.baseVal,W=vb.width||800,H=vb.height||500;
-  const c=svg.cloneNode(true);
-  c.setAttribute("xmlns","http://www.w3.org/2000/svg");c.setAttribute("width",W*2);c.setAttribute("height",H*2);
-  c.querySelectorAll(".draw,.fade").forEach(e=>{e.classList.remove("draw","fade");e.style.animationDelay="";});
-  let bg=`<rect width="${W}" height="${H}" fill="#fff"/>`;
-  if(theme==="math")bg+=`<defs><pattern id="gp" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="#dfe6ee"/></pattern></defs><rect width="${W}" height="${H}" fill="url(#gp)"/>`;
-  const str=new XMLSerializer().serializeToString(c).replace(/(<svg[^>]*>)/,"$1"+bg);
+function bbox(el){try{return el.getBBox()}catch{return{x:0,y:0,width:0,height:0}}}
+function movePen(el,x,y){
+  const m=el.getScreenCTM();if(!m)return;
+  const p=new DOMPoint(x,y).matrixTransform(m),bw=$("bw").getBoundingClientRect(),bd=$("board").getBoundingClientRect();
+  const pen=$("dpen");pen.style.left=(p.x-bw.left)+"px";pen.style.top=(p.y-bw.top)+"px";
+  if(p.y>bd.top+bd.height*0.7)$("board").scrollTop+=(p.y-(bd.top+bd.height*0.55))*0.12;
+}
+let curPaint=null;
+function paintBlock(code){curPaint=doPaint(code).finally(()=>{curPaint=null;$("dpen").classList.add("hidden");$("skip").classList.add("hidden");});return curPaint;}
+async function doPaint(code){
+  const clean=cleanSvg(code);if(!clean)throw new Error("SVG nicht lesbar");
+  if(!clean.getAttribute("viewBox"))clean.setAttribute("viewBox","0 0 800 500");
+  clean.removeAttribute("width");clean.removeAttribute("height");
+  skip=false;$("hint").classList.add("hidden");
+  const holder=document.createElement("div");holder.className="blk";
+  const svg=document.importNode(clean,true);holder.appendChild(svg);$("sheet").appendChild(holder);
+  const items=[...svg.querySelectorAll("path,line,circle,ellipse,rect,polyline,polygon,text")].map(el=>{
+    const it={el};
+    if(el.tagName==="text"){it.kind="text";it.ms=Math.min(1400,200+el.textContent.length*28);el.style.opacity=0;return it;}
+    let len=0;try{len=el.getTotalLength()}catch{}
+    const cs=getComputedStyle(el),stroked=cs.stroke!=="none"&&parseFloat(cs.strokeWidth)>0,filled=cs.fill!=="none";
+    if(stroked&&len>0){it.kind="stroke";it.len=len;it.filled=filled;it.ms=Math.max(200,Math.min(1500,len*2.4));
+      el.style.strokeDasharray=len+" "+len;el.style.strokeDashoffset=len;if(filled)el.style.fillOpacity=0;}
+    else{it.kind="fill";it.ms=260;el.style.opacity=0;}
+    return it;
+  });
+  const total=items.reduce((a,i)=>a+i.ms,0),f=Math.min(1,65000/Math.max(total,1));
+  $("board").scrollTo({top:Math.max(0,holder.offsetTop-8),behavior:"smooth"});
+  $("dpen").classList.remove("hidden");$("skip").classList.remove("hidden");
+  for(const it of items){
+    if(skip)break;const el=it.el,ms=it.ms*f;
+    if(it.kind==="stroke"){
+      await anim(ms,p=>{el.style.strokeDashoffset=it.len*(1-p);const pt=el.getPointAtLength(it.len*p);movePen(el,pt.x,pt.y);});
+      if(it.filled){el.style.transition="fill-opacity .3s";el.style.fillOpacity="";}
+    }else{
+      const bb=bbox(el);
+      await anim(ms,p=>{el.style.opacity=p;movePen(el,bb.x+bb.width*p,bb.y+bb.height);});
+      el.style.opacity="";
+    }
+  }
+  items.forEach(it=>{const e=it.el;e.style.strokeDasharray="";e.style.strokeDashoffset="";e.style.opacity="";e.style.fillOpacity="";e.style.transition="";});
+}
+async function exportImage(){
+  if(curPaint){skip=true;await curPaint;}
+  const blks=[...$("sheet").querySelectorAll(".blk svg")];if(!blks.length)return false;
+  let W=800,y=0,parts="";
+  blks.forEach(sv=>{const vb=sv.viewBox.baseVal,w=vb.width||800,h=vb.height||500;W=Math.max(W,w);
+    const c=sv.cloneNode(true);c.setAttribute("xmlns","http://www.w3.org/2000/svg");
+    c.setAttribute("x",0);c.setAttribute("y",y);c.setAttribute("width",w);c.setAttribute("height",h);
+    parts+=new XMLSerializer().serializeToString(c);y+=h+20;});
+  const H=y;
+  const grid=theme==="math"?`<defs><pattern id="gp" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="#dfe6ee"/></pattern></defs><rect width="${W}" height="${H}" fill="url(#gp)"/>`:"";
+  const str=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" fill="#fff"/>${grid}${parts}</svg>`;
+  const sc=Math.min(2,12000/H);
   const img=new Image();
-  img.onload=()=>{const cv=document.createElement("canvas");cv.width=W*2;cv.height=H*2;
-    cv.getContext("2d").drawImage(img,0,0,W*2,H*2);
-    cv.toBlob(b=>{const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="titanox-whiteboard.png";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);});};
-  img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(str);
+  await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(str);});
+  const cv=document.createElement("canvas");cv.width=Math.round(W*sc);cv.height=Math.round(H*sc);
+  cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
+  const blob=await new Promise(r=>cv.toBlob(r,"image/png"));
+  const file=new File([blob],"titanox-whiteboard.png",{type:"image/png"});
+  if(/Android|iPhone|iPad/i.test(navigator.userAgent)&&navigator.canShare&&navigator.canShare({files:[file]})){
+    try{await navigator.share({files:[file],title:"TITANOX Whiteboard"});return true;}catch{}}
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="titanox-whiteboard.png";a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),3000);return true;
 }
 
 /* Chat */
@@ -345,35 +416,61 @@ function listen(){
 }
 
 /* Fragen */
+const SAVE_RE=/(speicher|sicher|exportier|download|herunterlad).{0,40}(galerie|bild|foto|whiteboard|tafel)|galerie/i;
+function setThink(t,on){$("thinkTxt").textContent=t;$("think").classList.toggle("on",on);}
+const FATAL=["key","limit","netz"];
 async function ask(text){
   text=text.trim();if(!text||busy)return;
-  busy=true;$("inp").value="";let reply="";
+  busy=true;$("inp").value="";let reply="",paintP=Promise.resolve();
   try{
     if(mode==="wb"){
-      if(MATH_RE.test(text))setTheme("math");
-      setState("denkt nach","think");$("think").classList.add("on");
-      const ctx=lastSvg?`\nAktuelles SVG auf dem Board:\n${lastSvg.slice(0,4000)}`:"";
-      const raw=await call([{role:"system",content:WB_SYS+ctx},...wbHist.slice(-6),{role:"user",content:text}],true);
-      const o=parseJson(raw);
-      $("think").classList.remove("on");
-      if(o.theme)setTheme(o.theme==="math"?"math":"plain");
-      if(o.svg)drawSvg(o.svg);
-      reply=o.say||"Fertig.";
-      typeInto($("sayTxt"),reply);
-      wbHist.push({role:"user",content:text},{role:"assistant",content:reply});
+      if(SAVE_RE.test(text)){
+        const ok=await exportImage();
+        reply=ok?"Fertig, ich habe das Whiteboard als Bild gespeichert.":"Auf dem Whiteboard ist noch nichts, das ich speichern könnte.";
+        typeInto($("sayTxt"),reply);
+      }else{
+        if(MATH_RE.test(text))setTheme("math");
+        setState("überlegt","think");setThink("TITANOX überlegt …",true);
+        const hist=wbHist.slice(-6);let plan={};
+        try{plan=parseJson(await call([{role:"system",content:PLAN_SYS},...hist,{role:"user",content:text}],true,{effort:"medium",max:5000}));}
+        catch(e){if(FATAL.includes(e.message))throw e;log("Plan fehlgeschlagen: "+e.message);}
+        if(plan.theme)setTheme(plan.theme==="math"?"math":"plain");
+        let facts="";
+        if(webOn&&plan.needs_search&&plan.query){
+          setThink("TITANOX recherchiert im Web …",true);setState("sucht","think");
+          try{facts=await call([{role:"system",content:RESEARCH_SYS},{role:"user",content:String(plan.query)}],false,{search:true,force:true,effort:"low",max:3000});}
+          catch(e){if(FATAL.includes(e.message))throw e;log("Suche fehlgeschlagen: "+e.message);}
+        }
+        setThink("TITANOX plant das Bild …",true);setState("zeichnet","think");
+        const h=Math.max(600,Math.min(3000,parseInt(plan.height)||900));
+        const brief=`Anfrage: ${text}\nHöhe H: ${h}\nBauplan:\n${plan.plan||"(kein Plan, plane selbst)"}`+(facts?`\nFakten aus dem Web (nutze sie):\n${facts}`:"");
+        let o=null;
+        for(const eff of ["medium","low"]){
+          try{o=parseJson(await call([{role:"system",content:DRAW_SYS},...hist,{role:"user",content:brief}],true,{effort:eff,max:14000}));break;}
+          catch(e){if(e.message!=="parse")throw e;}
+        }
+        if(!o)throw new Error("parse");
+        setThink("",false);
+        reply=o.say||"Fertig.";
+        typeInto($("sayTxt"),reply);
+        if(o.svg)paintP=paintBlock(o.svg).catch(e=>log("Malen: "+e.message));
+        wbHist.push({role:"user",content:text},{role:"assistant",content:reply});
+      }
     }else{
       addMsg("me",text);chatHist.push({role:"user",content:text});setState("denkt nach","think");
       const t=addTyping();let a;
-      try{a=await call([{role:"system",content:CHAT_SYS},...chatHist.slice(-12)],false);}finally{t.remove();}
+      try{a=await call([{role:"system",content:CHAT_SYS},...chatHist.slice(-12)],false,{search:webOn,max:3000});}finally{t.remove();}
       reply=a;addMsg("bot",a,true);chatHist.push({role:"assistant",content:a});
     }
   }catch(e){
-    $("think").classList.remove("on");log("Fehler: "+e.message);
-    reply=e.message==="limit"?LIMIT_MSG:e.message==="key"?"Der API-Key wird abgelehnt (Fehler 401). Prüfe den Key bei Groq.":e.message==="netz"?"Keine Verbindung zu Groq. Öffne die Datei direkt im Browser und prüfe dein Internet.":"Das hat gerade nicht geklappt ("+e.message+"). Tippe auf ⚙️ → Fehler-Info und schick mir den Text.";
+    setThink("",false);log("Fehler: "+e.message);
+    reply=e.message==="limit"?LIMIT_MSG:e.message==="key"?"Der API-Key wird abgelehnt (Fehler 401). Prüfe den Key bei Groq.":e.message==="netz"?"Keine Verbindung zu Groq. Prüfe dein Internet.":"Das hat gerade nicht geklappt ("+e.message+"). Tippe auf ⚙️ → Fehler-Info und schick mir den Text.";
     if(mode==="wb")typeInto($("sayTxt"),reply);else addMsg("bot",reply,true);
   }
   setState("bereit","");
-  speak(reply,()=>{busy=false;setState("bereit","");if(voiceMode)listen();});
+  await Promise.all([paintP,new Promise(r=>speak(reply,r))]);
+  busy=false;setState("bereit","");
+  if(voiceMode)listen();
 }
 
 /* Events */
@@ -392,9 +489,10 @@ function setMode(m){mode=m;document.body.classList.toggle("chatmode",m==="chat")
   $("inp").placeholder=m==="wb"?"Frag TITANOX …":"Schreib mit TITANOX …";
   $("mSave").classList.toggle("hidden",m==="chat");}
 $("mWb").onclick=()=>setMode("wb");$("mChat").onclick=()=>setMode("chat");
-$("mSave").onclick=exportPng;$("dl").onclick=exportPng;
-$("mClear").onclick=()=>{lastSvg="";wbHist=[];chatHist=[];setTheme("plain");
-  $("sheet").querySelector("svg")?.remove();$("hint").classList.remove("hidden");$("dl").classList.add("hidden");
+$("mSave").onclick=()=>{exportImage().then(ok=>{if(!ok)typeInto($("sayTxt"),"Auf dem Whiteboard ist noch nichts, das ich speichern könnte.")})};
+$("skip").onclick=()=>{skip=true};
+$("mWeb").onclick=()=>{webOn=!webOn;$("mWeb").textContent=webOn?"🌐 Websuche: an":"🌐 Websuche: aus";};
+$("mClear").onclick=()=>{wbHist=[];chatHist=[];setTheme("plain");skip=true;$("sheet").innerHTML="";$("hint").classList.remove("hidden");
   showWelcome();typeInto($("sayTxt"),"Alles gelöscht. Was als Nächstes?");};
 $("mDbg").onclick=showDbg;
 $("dbgClose").onclick=()=>$("dbg").classList.remove("open");
