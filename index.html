@@ -167,6 +167,47 @@ body.chatmode #fol{display:none}
 #sAct button{animation:pop .5s cubic-bezier(.2,1.5,.4,1) both}
 #sClose{flex:none;background:none;color:var(--dim)}
 .th{display:block;max-width:190px;border-radius:10px;margin-bottom:6px}
+.srcs{white-space:normal;margin-top:12px;padding-top:10px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.srch{font-size:12px;color:var(--dim);letter-spacing:.04em}
+.src{display:block;background:#0c0a20;border:1px solid var(--line);border-radius:10px;padding:8px 10px;text-decoration:none;color:var(--ink);animation:pop .4s cubic-bezier(.2,1.4,.4,1) both;transition:border-color .2s,transform .15s}
+.src:hover{border-color:var(--a);transform:translateX(3px)}
+.src b{display:block;font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.src small{color:var(--a);font-size:12px}
+#seg{position:relative;display:grid;grid-template-columns:1fr 1fr;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:3px}
+#seg button{position:relative;z-index:1;border:0;background:none;color:var(--dim);font-weight:700;font-size:13px;padding:8px 12px;cursor:pointer;transition:color .3s;white-space:nowrap}
+#seg button.on{color:#12102b}
+#seg i{position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:11px;background:linear-gradient(135deg,var(--a),var(--b));transition:transform .45s cubic-bezier(.3,1.5,.5,1)}
+#seg.chat i{transform:translateX(100%)}
+#wipe{position:fixed;inset:0;z-index:15;pointer-events:none;opacity:0;background:radial-gradient(circle at var(--wx,50%) var(--wy,10%),#3dd6f5,#8338ec 55%,#ff5c7a);clip-path:circle(0 at var(--wx,50%) var(--wy,10%))}
+#wipe.go{animation:wipe .8s cubic-bezier(.6,0,.3,1) both}
+@keyframes wipe{0%{opacity:1;clip-path:circle(0 at var(--wx) var(--wy))}42%{opacity:1;clip-path:circle(150vmax at var(--wx) var(--wy))}58%{opacity:1;clip-path:circle(150vmax at var(--wx) var(--wy))}100%{opacity:0;clip-path:circle(150vmax at var(--wx) var(--wy))}}
+#wipe span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:96px}
+#wipe.go span{animation:wic .8s both}
+@keyframes wic{0%,25%{transform:scale(0) rotate(-40deg);opacity:0}48%{transform:scale(1.25) rotate(6deg);opacity:1}60%{transform:scale(1);opacity:1}100%{transform:scale(1.8);opacity:0}}
+.enL{animation:enL .65s cubic-bezier(.2,1.1,.3,1) both}
+.enR{animation:enR .65s cubic-bezier(.2,1.1,.3,1) both}
+@keyframes enL{from{opacity:0;transform:translateX(-70px) scale(.94);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
+@keyframes enR{from{opacity:0;transform:translateX(70px) scale(.94);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
+#ai.bump{animation:bump .6s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes bump{0%{transform:translateY(26px) scale(.97)}100%{transform:none}}
+#menu{max-height:72vh;overflow:auto}
+.mh{font-size:11px;letter-spacing:.1em;color:var(--dim);padding:10px 12px 2px;text-transform:uppercase}
+.mh:first-child{padding-top:4px}
+#srcSheet{position:fixed;inset:0;z-index:28;background:rgba(8,6,24,.6);display:none;align-items:flex-end;justify-content:center}
+#srcSheet.open{display:flex;animation:fadeIn .25s both}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.ssbox{background:var(--panel);border:1px solid var(--line);border-radius:22px 22px 0 0;width:100%;max-width:560px;max-height:75vh;overflow:auto;padding:14px 14px calc(14px + env(safe-area-inset-bottom,0));animation:upIn .4s cubic-bezier(.2,1.1,.3,1) both}
+@keyframes upIn{from{transform:translateY(100%)}to{transform:none}}
+.shd{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+#ssList{display:flex;flex-direction:column;gap:8px}
+.srcrow{display:flex;align-items:center;gap:6px;margin-top:10px;padding:6px 8px;border-radius:12px;border:1px solid var(--line);background:#0c0a20;color:var(--ink);cursor:pointer;white-space:nowrap;overflow:hidden;max-width:100%;font-size:12px;text-align:left;transition:border-color .2s,transform .15s}
+.srcrow:hover{border-color:var(--a)}.srcrow:active{transform:scale(.97)}
+.srcc{background:var(--panel);border-radius:8px;padding:3px 8px;overflow:hidden;text-overflow:ellipsis;max-width:110px;animation:pop .4s both}
+.srcn{margin-left:auto;color:var(--a);font-weight:700}
+#sOther{display:flex;flex-direction:column;gap:8px;animation:fd .35s both}
+#sGo{flex:none!important;width:48px}
+.reveal{animation:revealTop 1.6s ease-out both}
+@keyframes revealTop{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
 </style>
 </head>
 <body>
@@ -182,6 +223,8 @@ body.chatmode #fol{display:none}
 <div id="dbg"><div class="box"><b>🐞 Fehler-Info</b>
  <textarea id="dbgTxt" readonly></textarea>
  <div class="row"><button class="p" id="dbgTest">Verbindung testen</button><button id="dbgCopy">Kopieren</button><button id="dbgClose">Schließen</button></div></div></div>
+<div id="wipe"><span id="wipeIc"></span></div>
+<div id="srcSheet"><div class="ssbox"><div class="shd"><b>🌐 Quellen</b><button id="ssClose" class="icon">✕</button></div><div id="ssList"></div></div></div>
 <input type="file" id="fCam" accept="image/*" capture="environment" hidden>
 <input type="file" id="fGal" accept="image/*" multiple hidden>
 <div id="scan"><div class="sbox">
@@ -192,26 +235,33 @@ body.chatmode #fol{display:none}
   <div id="sFrame"><div id="sImgs"></div><div class="beam"></div><i class="sc tl"></i><i class="sc tr"></i><i class="sc bl"></i><i class="sc br"></i></div>
   <div id="sStat"></div>
   <textarea id="sTxt" class="hidden" spellcheck="false"></textarea>
-  <div class="row hidden" id="sAct"><button class="p" id="sExp">💡 Erklären</button><button id="sSol">✅ Lösen</button></div>
+  <div class="row hidden" id="sAct"><button class="p" id="sExp">💡 Erklären</button><button id="sSol">✅ Lösen</button><button id="sMore">✨ Sonstiges</button></div>
+  <div id="sOther" class="hidden"><div class="row"><button id="sRedraw">🎨 Nachmalen</button><button id="sCopy">📋 Aufs Whiteboard kopieren</button></div>
+   <div class="row"><input type="text" id="sCustom" placeholder="Oder schreib, was ich damit tun soll …"><button class="p" id="sGo">➤</button></div></div>
  </div>
  <button id="sClose">Abbrechen</button>
 </div></div>
 <div id="app">
  <header>
   <div class="logo">Titanox</div>
+  <div id="seg"><i></i><button id="segWb" class="on">🧠 Board</button><button id="segChat">💬 Chat</button></div>
   <div class="row"><button class="icon" id="voiceBtn" title="Sprachmodus">🎧</button><button class="icon" id="menuBtn" title="Einstellungen">⚙️</button></div>
  </header>
  <div id="menu">
-  <button id="mWb" class="act">🧠 Whiteboard-Modus</button>
-  <button id="mChat">💬 Chat-Modus</button>
-  <button id="mSave">📷 In Galerie speichern</button>
+  <div class="mh">Modus</div>
+  <button id="mWb" class="act">🧠 Whiteboard</button>
+  <button id="mChat">💬 Chat</button>
+  <div class="mh">Werkzeuge</div>
   <button id="mScan">📄 Blatt scannen</button>
+  <button id="mSave">📷 In Galerie speichern</button>
+  <button id="mClear">🧹 Alles löschen</button>
+  <div class="mh">Einstellungen</div>
   <button id="mWeb">🌐 Websuche: an</button>
   <button id="mPaper">📄 Papier: automatisch</button>
   <button id="mSpeed">🚶 Maltempo: normal</button>
   <button id="mQc">✨ Qualitäts-Check: an</button>
+  <div class="mh">Hilfe</div>
   <button id="mDbg">🐞 Fehler-Info</button>
-  <button id="mClear">🧹 Alles löschen</button>
  </div>
  <main>
   <div id="bw">
@@ -256,22 +306,25 @@ avoid: was NICHT vorkommen darf: alles, was der Nutzer nicht verlangt hat (keine
 Befolge die Anfrage wörtlich und füge nichts Unverlangtes hinzu.
 needs_search nur true, wenn aktuelle oder sehr spezielle Fakten nötig sind (Neuigkeiten, aktuelle Produkte, Zahlen, Personen) und du unsicher bist.
 plan: ausführlicher Bauplan auf Deutsch (max. 250 Wörter): Komposition in klar getrennten Zonen mit Koordinaten (Fläche 800 breit, Höhe = height, Rand mindestens 40), alle Objekte und Details, Beschriftungen mit Platz, Farbpalette (max. 5 Farben), Reihenfolge des Malens (erst große Umrisse, dann Flächen und Details, zuletzt Text).
-Bei "detailliert", "wie wird ... gebaut oder gemacht" oder "was ist drin" plane ein Schnittbild oder eine Explosionsdarstellung mit nummerierten Teilen und Legende (Haus: Fundament, Wände, Dach, Leitungen, Dämmung, Fenster; iPhone: Display, Akku, Platine mit Chip, Kameras, Lautsprecher, Gehäuse).
+Wichtig: Bei "erkläre mir X", "was ist X", "zeig mir X" oder "mal X" zeichne NUR X selbst als ein großes, schönes, detailreiches Bild (kind "zeichnung"), ohne Teilebeschriftung, ohne Schnittbild, ohne Explosionsdarstellung. Die Erklärung kommt im gesprochenen Text. "leicht" oder "einfach" erklärt heißt: kurzer, einfacher Text (2-4 Sätze) und keine Zusatzgrafiken.
+Nur wenn der Nutzer ausdrücklich Aufbau, Innenleben, Einzelteile oder "wie wird ... gebaut oder gemacht" verlangt ("was ist drin", "auseinandergebaut", "den Aufbau detailliert"), plane ein Schnittbild oder eine Explosionsdarstellung (kind "diagramm") mit nummerierten Teilen und Legende (Haus: Fundament, Wände, Dach, Leitungen, Dämmung, Fenster; iPhone: Display, Akku, Platine mit Chip, Kameras, Lautsprecher, Gehäuse).
 Bei Kombinationen (z. B. Keks plus Mathe) verbinde Objekt und Erklärung (z. B. Keks in gleiche Teile geteilt für Brüche).
 Bei "Quiz" bezieht sich die Anfrage auf das zuletzt Besprochene: 3 nummerierte Fragen mit Antwortmöglichkeiten, die Lösungen klein ganz unten.`;
 const DRAW_SYS=`Du bist TITANOX, Meister-Illustrator, Schönschreiber und Lehrer. Du bekommst eine Anfrage, Art, Höhe H, Vorgaben, Verbote und einen Bauplan (evtl. mit Web-Fakten). Setze alles PERFEKT, sauber und detailreich um. Antworte NUR als JSON: {"say":"...","follow":["...","...","..."],"svg":"..."}.
 follow: genau 3 kurze Folgevorschläge (max. 5 Wörter), z. B. Vertiefung, Quiz dazu, einfacher erklärt.
-say: gesprochene Erklärung auf Deutsch, klar und freundlich, ohne Markdown und Emojis. Normal 3-6 Sätze; bei "detailliert", "ausführlich", "wie wird gemacht" oder "was ist drin" 8-14 Sätze, die jedes Teil der Zeichnung der Reihe nach erklären. Bei einem Zettel genügt ein Satz.
+say: gesprochene Erklärung auf Deutsch, klar und freundlich, ohne Markdown und Emojis. Normal 3-6 Sätze, bei "leicht" oder "einfach" 2-4 kurze Sätze; bei "detailliert", "ausführlich", "wie wird gemacht" oder "was ist drin" 8-14 Sätze, die jedes Teil der Zeichnung der Reihe nach erklären. Bei einem Zettel genügt ein Satz.
 svg: ein komplettes <svg viewBox="0 0 800 H" xmlns="http://www.w3.org/2000/svg">. Erlaubt: path, line, circle, ellipse, rect, polyline, polygon, text, g, defs mit linearGradient. Kein Hintergrund. Die REIHENFOLGE der Elemente ist die Reihenfolge des Malens: erst Umrisse, dann Flächen und Details, Beschriftungen jeweils zuletzt.
 GEHORSAM: Halte die Vorgaben des Nutzers strikt ein. Zeichne NICHTS, was nicht verlangt wurde oder zum Verständnis nötig ist (keine Deko, keine Hintergrundmotive, keine Weihnachtsbäume), und nichts aus der Liste NICHT zeichnen.
+ART "zeichnung": zeichne NUR das gewünschte Objekt als ein großes, detailreiches Bild, ohne Teilebeschriftung, ohne Schnittbild, ohne Explosionsdarstellung und ohne Texte (außer verlangt). Ein Untergrund, der natürlich zum Objekt gehört (Wasser unter dem Schiff, Boden unter dem Haus), ist erlaubt, aber keine Deko.
+KÄSTEN UND TEXT: Plane Kasten und Text zusammen. Kastenbreite mindestens 0.6 mal Schriftgröße mal Zeichenzahl der längsten Zeile plus 40, Kastenhöhe mindestens Zeilenzahl mal 1.4 mal Schriftgröße plus 30. Text mittig im Kasten (text-anchor="middle", x gleich Kastenmitte), nie über den Rand; lange Texte in mehrere Zeilen umbrechen oder den Kasten vergrößern.
 ORDNUNG: Rand mindestens 40. Zonen aus dem Bauplan einhalten, Elemente an einem 20er-Raster ausrichten, gleiche Abstände, gerade Linien wirklich gerade, Formen symmetrisch wo es passt, Pfade sauber geschlossen (Z). Text: font-family="Trebuchet MS,sans-serif", Größe 22-32, linksbündig am gleichen x oder mittig am gleichen x. Zeichenbreite ungefähr 0.55 mal Schriftgröße, nie breiter als 720; lange Sätze auf mehrere Zeilen umbrechen, Zeilenabstand mindestens 1.4 mal Schriftgröße. Beschriftungen in freien Bereichen neben dem Objekt, mit geraden Führungslinien, nie über Zeichnungsteilen, mindestens 12 Abstand zwischen Textblöcken. Nichts überlappt, außer gewollte Schichten und Schatten. Gleiche Rollen, gleiche Strichstärke (Kontur 3, Details 2, Hilfslinien 1.5), stroke-linecap="round" und stroke-linejoin="round".
-DETAILS: Objekte aus vielen Teilen aufbauen (etwa 80-250 Elemente): halbtransparente Schattenflächen (fill-opacity), Lichtreflexe, Schraffuren, Fugen, Schrauben, Fensterkreuze, Maserung, kleine Konturdetails. Volumen mit linearGradient in defs (ids kurz und eindeutig). Dunkle Konturen (#2b2d42), satte stimmige Farben (#ef476f, #118ab2, #06d6a0, #ffd166, #8338ec, #f4a261) in einer klaren Palette. Stimmige Proportionen. Alles innerhalb 800 x H.`;
+DETAILS: Zeichen-Rezept: 1) Silhouette und Hauptformen mit weichen Kurven (C und Q), nicht nur gerade Polygone, 2) Flächen mit Verlauf füllen, 3) Schattenseite als dunkle halbtransparente Fläche, 4) Lichtreflexe, 5) kleine Details und Konturen. Objekte aus vielen Teilen aufbauen (etwa 80-250 Elemente): halbtransparente Schattenflächen (fill-opacity), Lichtreflexe, Schraffuren, Fugen, Schrauben, Fensterkreuze, Maserung, kleine Konturdetails. Volumen mit linearGradient in defs (ids kurz und eindeutig). Dunkle Konturen (#2b2d42), satte stimmige Farben (#ef476f, #118ab2, #06d6a0, #ffd166, #8338ec, #f4a261) in einer klaren Palette. Stimmige Proportionen. Alles innerhalb 800 x H.`;
 const NOTE_RULES="Regeln für Zettel, Notiz oder Brief: Zeichne NUR ein gerades Blatt Papier (keine Drehung, dezenter Schatten, optional feine Linien oder Karo) und darauf den Text GENAU wie gewünscht in Handschrift (font-family=\"Segoe Script,Bradley Hand,Brush Script MT,cursive\", Größe 26-32, dunkelblau oder schwarz). Zeilen sauber untereinander (Zeilenabstand 46, Rand 60), nichts ragt über das Blatt. Keine zusätzlichen Motive, keine Deko, keine Hintergründe, keine Symbole, außer der Nutzer verlangt sie ausdrücklich. Ist der Inhalt nicht vorgegeben (zum Beispiel 'aus Spaß'), erfinde einen passenden Text im Ton der Anfrage.";
 const MATH_RULES="Regeln für Mathe: Überschrift fett, Rechenschritte links bündig bei x=60 untereinander, Zeilenabstand 56, pro Zeile eine Rechnung, Gleichheitszeichen untereinander ausgerichtet, Ergebnis farbig umrahmt. Graphen: Achsen mit Pfeilen, Skalenstriche mit Zahlen, helles Gitter, kräftige Kurve, wichtige Punkte beschriftet.";
 const DIAG_RULES="Regeln für Schnittbilder und Schemata: Objekt groß in einer Hälfte, Beschriftungen in einer sauberen Spalte daneben, nummerierte Kreise (r=14) an den Teilen, gerade Führungslinien ohne Kreuzungen, Legende mit Nummer und Name unten oder seitlich.";
 const CRIT_PROMPT=`Du bist ein strenger Qualitätsprüfer für Whiteboard-Zeichnungen. Prüfe das Bild auf: 1) überlappende oder abgeschnittene Texte und Teile, 2) unordentliche, schiefe oder unlogische Stellen, 3) zu leere oder zu grobe Stellen mit zu wenig Details, 4) Dinge, die der Nutzer NICHT verlangt hat (Deko, Hintergrundmotive), 5) fehlende verlangte Dinge, 6) Rechtschreibfehler im Bild. Antworte NUR als JSON: {"ok":true oder false,"probleme":["konkrete kurze Korrekturanweisung mit Position (z. B. oben links)", ...]} mit höchstens 6 Punkten. ok nur dann true, wenn nichts Wesentliches zu verbessern ist.`;
 const RESEARCH_SYS="Du bist ein Recherche-Assistent. Suche im Web nach der Anfrage und fasse die wichtigsten, aktuellen Fakten auf Deutsch knapp zusammen (max. 250 Wörter, nur Fakten).";
-const CHAT_SYS="Du bist TITANOX, eine freundliche, schlaue und witzige KI. Antworte auf Deutsch, klar und hilfreich. Nutze die Websuche, wenn es um Aktuelles oder Dinge geht, bei denen du unsicher bist. Du darfst **fett**, `code` und Codeblöcke verwenden.";
+const CHAT_SYS="Du bist TITANOX, eine freundliche, schlaue und witzige KI. Antworte auf Deutsch, klar und hilfreich. Nutze die Websuche, wenn es um Aktuelles oder Dinge geht, bei denen du unsicher bist. Wenn du die Websuche genutzt hast, schreibe als allerletzte Zeile genau: QUELLEN: Titel <url> | Titel <url> (nur echte URLs, die du in der Suche gefunden hast). Du darfst **fett**, `code` und Codeblöcke verwenden.";
 
 const DBG=[];
 function log(t){DBG.push(new Date().toLocaleTimeString()+"  "+t);}
@@ -296,7 +349,7 @@ async function runModels(list,messages,json,opts){
   for(const m of list){
     let r;
     try{r=await tryModel(m,messages,json,opts);}catch(e){log("Netzwerkfehler bei "+m+": "+e);throw new Error("netz");}
-    if(r.ok){const d=await r.json();okModel=m;return d.choices[0].message.content||"";}
+    if(r.ok){const d=await r.json();okModel=m;const mm=d.choices[0].message;return opts.full?{content:mm.content||"",msg:mm}:(mm.content||"");}
     const t=(await r.text()).slice(0,400);log(m+" → "+r.status+" "+t);
     if(r.status===401||r.status===403)throw new Error("key");
     if(r.status===429||r.status===413)throw new Error("limit");
@@ -498,6 +551,66 @@ async function refine(o,problems,brief,hist){
   try{return parseJson(await call(msgs,true,{effort:"low",max:20000,temp:0.3}));}
   catch(e){log("Verbesserung fehlgeschlagen: "+e.message);return null;}
 }
+function wrapText(t,maxW){
+  const words=t.textContent.trim().split(/\s+/);if(words.length<2)return false;
+  const NS="http://www.w3.org/2000/svg",x=t.getAttribute("x")||"0",fs=parseFloat(getComputedStyle(t).fontSize)||24;
+  t.textContent="";const probe=document.createElementNS(NS,"tspan");t.appendChild(probe);
+  const lines=[];let cur="";
+  for(const w of words){const test=cur?cur+" "+w:w;probe.textContent=test;
+    if(cur&&probe.getComputedTextLength()>maxW){lines.push(cur);cur=w;}else cur=test;}
+  lines.push(cur);t.removeChild(probe);
+  lines.forEach((ln,i)=>{const ts=document.createElementNS(NS,"tspan");ts.setAttribute("x",x);ts.setAttribute("dy",i?(fs*1.25).toFixed(1):"0");ts.textContent=ln;t.appendChild(ts);});
+  return lines.length>1;
+}
+function fitTextToBoxes(svg){
+  try{
+    const vb=svg.viewBox.baseVal,VW=vb.width||800,VH=vb.height||500;
+    const plain=el=>!el.closest("[transform],defs,clipPath,mask,pattern,marker");
+    const boxes=[];
+    svg.querySelectorAll("rect,ellipse,circle").forEach(el=>{
+      if(!plain(el))return;let bb;try{bb=el.getBBox();}catch{return;}
+      if(bb.width<44||bb.height<24||bb.width*bb.height>VW*VH*0.6)return;
+      const round=el.tagName!=="rect",px=round?bb.width*0.15:8,py=round?bb.height*0.15:6;
+      boxes.push({x:bb.x,y:bb.y,w:bb.width,h:bb.height,ix:bb.x+px,iy:bb.y+py,iw:bb.width-2*px,ih:bb.height-2*py,texts:[]});
+    });
+    if(!boxes.length)return;
+    svg.querySelectorAll("text").forEach(t=>{
+      if(!plain(t))return;let bb;try{bb=t.getBBox();}catch{return;}
+      if(!bb.width)return;
+      const cx=bb.x+bb.width/2,cy=bb.y+bb.height/2;let best=null;
+      boxes.forEach(b=>{if(cx>=b.x&&cx<=b.x+b.w&&cy>=b.y&&cy<=b.y+b.h&&(!best||b.w*b.h<best.w*best.h))best=b;});
+      if(best)best.texts.push(t);
+    });
+    boxes.forEach(b=>{
+      if(!b.texts.length)return;
+      b.texts.forEach(t=>{const bb=t.getBBox();if(bb.width>b.w-4&&!t.children.length)wrapText(t,b.iw);});
+      let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+      b.texts.forEach(t=>{const bb=t.getBBox();x0=Math.min(x0,bb.x);y0=Math.min(y0,bb.y);x1=Math.max(x1,bb.x+bb.width);y1=Math.max(y1,bb.y+bb.height);});
+      if(!(x0<b.x+2||x1>b.x+b.w-2||y0<b.y+2||y1>b.y+b.h-2))return;
+      const uw=x1-x0,uh=y1-y0,sc=Math.max(0.4,Math.min(1,b.iw/uw,b.ih/uh));
+      const ucx=(x0+x1)/2,ucy=(y0+y1)/2,bcx=b.ix+b.iw/2,bcy=b.iy+b.ih/2;
+      b.texts.forEach(t=>t.setAttribute("transform","translate("+bcx+" "+bcy+") scale("+sc+") translate("+(-ucx)+" "+(-ucy)+")"));
+    });
+  }catch(e){log("Text-Anpassung: "+e);}
+}
+async function paintImageBlock(urls){
+  const NS="http://www.w3.org/2000/svg";
+  const dims=await Promise.all(urls.map(u=>new Promise(ok=>{const im=new Image();im.onload=()=>ok([im.naturalWidth||4,im.naturalHeight||3]);im.onerror=()=>ok([4,3]);im.src=u;})));
+  let y=40;const parts=[];
+  urls.forEach((u,i)=>{const h=Math.round(720*dims[i][1]/dims[i][0]);parts.push({u,y,h});y+=h+40;});
+  const svg=document.createElementNS(NS,"svg");svg.setAttribute("viewBox","0 0 800 "+y);svg.setAttribute("xmlns",NS);
+  parts.forEach(q=>{
+    const r=document.createElementNS(NS,"rect");
+    [["x",36],["y",q.y-4],["width",728],["height",q.h+8],["rx",8],["fill","#fff"],["stroke","#2b2d42"],["stroke-width",2]].forEach(([k,v])=>r.setAttribute(k,v));svg.appendChild(r);
+    const im=document.createElementNS(NS,"image");
+    [["href",q.u],["x",40],["y",q.y],["width",720],["height",q.h]].forEach(([k,v])=>im.setAttribute(k,v));svg.appendChild(im);
+  });
+  const holder=document.createElement("div");holder.className="blk";
+  const cap=document.createElement("div");cap.className="cap";cap.textContent="✦ Kopie vom Foto";holder.appendChild(cap);
+  svg.classList.add("reveal");holder.appendChild(svg);$("sheet").appendChild(holder);
+  $("hint").classList.add("hidden");follow=false;focusBlock(holder);
+  wbHist.push({role:"user",content:"(Foto aufs Whiteboard kopiert)"},{role:"assistant",content:"Ich habe das Foto aufs Whiteboard kopiert."});
+}
 let curPaint=null;
 function paintBlock(code,title){curPaint=doPaint(code,title).finally(()=>{curPaint=null;$("dpen").classList.add("hidden");$("skip").classList.add("hidden");});return curPaint;}
 async function doPaint(code,title){
@@ -507,7 +620,7 @@ async function doPaint(code,title){
   skip=false;$("hint").classList.add("hidden");
   const holder=document.createElement("div");holder.className="blk";
   const cap=document.createElement("div");cap.className="cap";cap.textContent="✦ "+String(title||"").slice(0,70);holder.appendChild(cap);
-  const svg=document.importNode(clean,true);nsIds(svg);holder.appendChild(svg);$("sheet").appendChild(holder);fixTexts(svg);
+  const svg=document.importNode(clean,true);nsIds(svg);holder.appendChild(svg);$("sheet").appendChild(holder);fixTexts(svg);fitTextToBoxes(svg);
   const items=[...svg.querySelectorAll("path,line,circle,ellipse,rect,polyline,polygon,text")].filter(el=>!el.closest("defs,clipPath,mask,pattern,marker")).map(el=>{
     const it={el};
     if(el.tagName==="text"){it.kind="text";it.ms=Math.min(1400,200+el.textContent.length*28);el.style.opacity=0;return it;}
@@ -566,13 +679,45 @@ function showWelcome(){
   $("chat").innerHTML='<div id="welcome"><i class="orb"></i><h2>Hi, ich bin Titanox</h2><p>Frag mich alles, ich helfe dir.</p><div class="chips" id="chChips"></div></div>';
   chips(["Erzähl mir einen Witz","Erkläre mir Schwarze Löcher","Gib mir eine Lernidee","Schreib ein kurzes Gedicht"],$("chChips"));scanChip($("chChips"));
 }
-function addMsg(cls,text,typed){
+function extractSources(msg,text){
+  const out=[],seen=new Set();
+  const add=(url,title)=>{
+    if(typeof url!=="string"||!/^https?:\/\//i.test(url))return;
+    url=url.replace(/[)\].,;]+$/,"");const k=url.split("#")[0],t=typeof title==="string"?title.trim().slice(0,90):"";
+    if(seen.has(k)){const e=out.find(o=>o.url.split("#")[0]===k);if(e&&!e.title&&t)e.title=t;return;}seen.add(k);
+    out.push({url,title:t});};
+  const m=/QUELLEN:\s*([\s\S]*)$/i.exec(text||"");
+  if(m)m[1].split("|").forEach(part=>{const u=/(https?:\/\/[^\s<>)\]]+)/.exec(part);if(u)add(u[1],part.replace(u[0],"").replace(/[<>()\[\]]/g,"").trim());});
+  (text||"").replace(/\[([^\]]{1,90})\]\((https?:\/\/[^)\s]+)\)/g,(x,t,u)=>{add(u,t);return x;});
+  const walk=(o,d)=>{if(!o||d>8)return;
+    if(Array.isArray(o)){o.forEach(x=>walk(x,d+1));return;}
+    if(typeof o==="object"){if(typeof o.url==="string")add(o.url,o.title);Object.values(o).forEach(v=>{if(v&&typeof v==="object")walk(v,d+1);});}};
+  walk(msg&&msg.executed_tools,0);walk(msg&&msg.annotations,0);
+  return out.slice(0,10);
+}
+function hostOf(u){try{return new URL(u).hostname.replace(/^www\./,"");}catch{return u;}}
+function srcBlock(list){
+  const row=document.createElement("button");row.type="button";row.className="srcrow";
+  const ic=document.createElement("span");ic.textContent="🌐";row.appendChild(ic);
+  list.slice(0,3).forEach((s,i)=>{const c=document.createElement("span");c.className="srcc";c.style.animationDelay=(i*0.08)+"s";c.textContent=hostOf(s.url);row.appendChild(c);});
+  const n=document.createElement("span");n.className="srcn";n.textContent=(list.length>3?"+"+(list.length-3)+" ":"")+"›";row.appendChild(n);
+  row.onclick=()=>openSources(list);return row;
+}
+function openSources(list){
+  const box=$("ssList");box.innerHTML="";
+  list.forEach((s,i)=>{
+    const a=document.createElement("a");a.className="src";a.href=s.url;a.target="_blank";a.rel="noopener noreferrer";a.style.animationDelay=(i*0.06)+"s";
+    const b=document.createElement("b"),sm=document.createElement("small");
+    b.textContent=(i+1)+". "+(s.title||hostOf(s.url));sm.textContent=hostOf(s.url);a.appendChild(b);a.appendChild(sm);box.appendChild(a);});
+  $("srcSheet").classList.add("open");
+}
+function addMsg(cls,text,typed,srcs){
   $("welcome")?.remove();
   const row=document.createElement("div");row.className="row2 "+cls;
   if(cls==="bot")row.innerHTML='<i class="orb av"></i>';
   const b=document.createElement("div");b.className="msg "+cls;row.appendChild(b);$("chat").appendChild(row);
   if(cls==="me"){b.textContent=text;}
-  else if(typed){typeInto(b,text,()=>{b.innerHTML=md(text);addCopy(row,text);scrollChat();},scrollChat);}
+  else if(typed){typeInto(b,text,()=>{b.innerHTML=md(text);if(srcs&&srcs.length)b.appendChild(srcBlock(srcs));addCopy(row,text);scrollChat();},scrollChat);}
   else{b.innerHTML=md(text);addCopy(row,text);}
   scrollChat();return b;
 }
@@ -638,8 +783,8 @@ async function ask(text,label){
         const rules=kind.includes("zettel")?NOTE_RULES:kind.includes("mathe")?MATH_RULES:kind.includes("diagramm")?DIAG_RULES:"";
         const brief=`Anfrage: ${text}\nArt: ${kind}\nHöhe H: ${h}\nVorgaben des Nutzers (strikt einhalten): ${musts||"keine besonderen"}\nNICHT zeichnen: ${avoid||"alles, was nicht verlangt wurde"}\nBauplan:\n${plan.plan||"(kein Plan, plane selbst)"}`+(rules?`\n${rules}`:"")+(facts?`\nFakten aus dem Web (nutze sie):\n${facts}`:"");
         let o=null;
-        for(const eff of ["medium","low"]){
-          try{o=parseJson(await call([{role:"system",content:DRAW_SYS},...hist,{role:"user",content:brief}],true,{effort:eff,max:20000,temp:0.4}));break;}
+        for(const eff of [kind.includes("zeichnung")?"high":"medium","low"]){
+          try{o=parseJson(await call([{role:"system",content:DRAW_SYS},...hist,{role:"user",content:brief}],true,{effort:eff,max:24000,temp:0.4}));break;}
           catch(e){if(e.message!=="parse")throw e;}
         }
         if(!o)throw new Error("parse");
@@ -664,10 +809,12 @@ async function ask(text,label){
     }else{
       const mb=addMsg("me",label||text);
       if(pendingThumb){const im=document.createElement("img");im.src=pendingThumb;im.className="th";mb.prepend(im);pendingThumb=null;}
-      chatHist.push({role:"user",content:text});setState("denkt nach","think");
-      const t=addTyping();let a;
-      try{a=await call([{role:"system",content:CHAT_SYS},...chatHist.slice(-12)],false,{search:webOn,max:3000});}finally{t.remove();}
-      reply=a;addMsg("bot",a,true);chatHist.push({role:"assistant",content:a});
+      chatHist.push({role:"user",content:text});setState(webOn?"sucht im Web":"denkt nach","think");
+      const t=addTyping();let a,srcs=[];
+      try{const res=await call([{role:"system",content:CHAT_SYS},...chatHist.slice(-12)],false,{search:webOn,max:3000,full:true});
+        srcs=extractSources(res.msg,res.content);
+        a=res.content.replace(/【[^】]*】/g,"").replace(/\n*QUELLEN:[\s\S]*$/i,"").trim();}finally{t.remove();}
+      reply=a;addMsg("bot",a,true,srcs);chatHist.push({role:"assistant",content:a});
     }
   }catch(e){
     setThink("",false);log("Fehler: "+e.message);
@@ -691,10 +838,28 @@ $("sendBtn").onclick=()=>ask($("inp").value);
 $("inp").addEventListener("keydown",e=>{if(e.key==="Enter")ask($("inp").value);});
 $("menuBtn").onclick=e=>{e.stopPropagation();$("menu").classList.toggle("open");};
 document.addEventListener("click",()=>$("menu").classList.remove("open"));
-function setMode(m){mode=m;document.body.classList.toggle("chatmode",m==="chat");
+function applyMode(m){
+  document.body.classList.toggle("chatmode",m==="chat");
   $("mWb").classList.toggle("act",m==="wb");$("mChat").classList.toggle("act",m==="chat");
+  $("segWb").classList.toggle("on",m==="wb");$("segChat").classList.toggle("on",m==="chat");$("seg").classList.toggle("chat",m==="chat");
   $("inp").placeholder=m==="wb"?"Frag TITANOX …":"Schreib mit TITANOX …";
-  $("mSave").classList.toggle("hidden",m==="chat");}
+  $("mSave").classList.toggle("hidden",m==="chat");
+  const tgt=m==="chat"?$("chat"):$("bw"),cls=m==="chat"?"enR":"enL";
+  tgt.classList.remove("enL","enR");void tgt.offsetWidth;tgt.classList.add(cls);
+  const ai=$("ai");ai.classList.remove("bump");void ai.offsetWidth;ai.classList.add("bump");
+  if(m==="chat")scrollChat();
+}
+function setMode(m){
+  if(m===mode)return;
+  mode=m;
+  const r=$("seg").getBoundingClientRect(),w=$("wipe");
+  w.style.setProperty("--wx",(r.left+r.width/2)+"px");w.style.setProperty("--wy",(r.top+r.height/2)+"px");
+  $("wipeIc").textContent=m==="chat"?"💬":"🧠";
+  w.classList.remove("go");void w.offsetWidth;w.classList.add("go");
+  $("segWb").classList.toggle("on",m==="wb");$("segChat").classList.toggle("on",m==="chat");$("seg").classList.toggle("chat",m==="chat");
+  setTimeout(()=>applyMode(m),340);
+  setTimeout(()=>w.classList.remove("go"),900);
+}
 $("mWb").onclick=()=>setMode("wb");$("mChat").onclick=()=>setMode("chat");
 $("mSave").onclick=()=>{exportImage().then(ok=>{if(!ok)typeInto($("sayTxt"),"Auf dem Whiteboard ist noch nichts, das ich speichern könnte.")})};
 $("skip").onclick=()=>{skip=true};
@@ -717,25 +882,25 @@ $("mPaper").onclick=()=>{const i=(PAPERS.findIndex(p=>p[0]===paperPref)+1)%PAPER
 const SPEEDS=[["🐢","langsam",1.7],["🚶","normal",1],["🐇","schnell",0.45]];let spI=1;
 $("mSpeed").onclick=()=>{spI=(spI+1)%3;speedMul=SPEEDS[spI][2];$("mSpeed").textContent=SPEEDS[spI][0]+" Maltempo: "+SPEEDS[spI][1];};
 /* Blatt scannen */
-let scanImgs=[],scanTimer=null,pendingThumb=null;
+let scanImgs=[],scanRaw=[],scanTimer=null,pendingThumb=null;
 const VISION_MODELS=["qwen/qwen3.8-27b","meta-models/muse-spark-open"];
 const SCAN_PROMPT=`Du bist ein extrem genauer Scanner (OCR). Lies das Blatt auf dem Foto vollständig und exakt ab. Löse und erkläre NICHTS.
 Regeln: Reihenfolge und Nummerierung genau beibehalten (Aufgabe 1, 2, a), b) ...). Zahlen, Vorzeichen, Einheiten und Rechenzeichen Zeichen für Zeichen übernehmen. Mathe in klarer Textschreibweise (z. B. 3/4, x^2, √(16), ·, ÷, ≤). Tabellen als Zeilen mit |. Skizzen, Diagramme und Bilder kurz in Klammern beschreiben, mit allen sichtbaren Beschriftungen und Maßen. Handgeschriebenes mit abschreiben und mit (handschriftlich) kennzeichnen. Unsichere oder unleserliche Stellen als [?] markieren, nichts erfinden und nichts ergänzen. Bei mehreren Bildern: Seite 1, Seite 2 usw. der Reihe nach. Gib NUR den abgelesenen Text aus.`;
 function scanChip(box){const b=document.createElement("button");b.className="chip";b.textContent="📷 Hausaufgabe scannen";b.onclick=openScan;box.appendChild(b);}
 function scanView(v){$("sPick").classList.toggle("hidden",v!=="pick");$("sView").classList.toggle("hidden",v==="pick");}
-function scanReset(){clearInterval(scanTimer);scanImgs=[];scanView("pick");$("sImgs").innerHTML="";$("sStat").textContent="";
+function scanReset(){clearInterval(scanTimer);scanImgs=[];scanRaw=[];$("sOther").classList.add("hidden");scanView("pick");$("sImgs").innerHTML="";$("sStat").textContent="";
   $("sTxt").classList.add("hidden");$("sAct").classList.add("hidden");$("sFrame").classList.remove("done","stop");}
 function openScan(){scanReset();$("scan").classList.add("open");}
-function prep(file){
+function prep(file,enh=true){
   return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();
     im.onload=()=>{const sc=Math.min(1,1800/Math.max(im.naturalWidth,im.naturalHeight));
       const c=document.createElement("canvas");c.width=Math.round(im.naturalWidth*sc);c.height=Math.round(im.naturalHeight*sc);
-      const x=c.getContext("2d");try{x.filter="contrast(1.12) brightness(1.04)";}catch{}
+      const x=c.getContext("2d");try{if(enh)x.filter="contrast(1.12) brightness(1.04)";}catch{}
       x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL("image/jpeg",0.9));};
     im.onerror=()=>no(new Error("Bild nicht lesbar"));im.src=u;});
 }
-async function visionRead(urls){
-  const msgs=[{role:"user",content:[{type:"text",text:SCAN_PROMPT},...urls.map(u=>({type:"image_url",image_url:{url:u}}))]}];
+async function visionRead(urls,prompt){
+  const msgs=[{role:"user",content:[{type:"text",text:prompt||SCAN_PROMPT},...urls.map(u=>({type:"image_url",image_url:{url:u}}))]}];
   let last="?";
   for(const m of VISION_MODELS){
     let r;
@@ -757,7 +922,7 @@ async function visionRead(urls){
 async function scanFiles(files){
   files=[...files].filter(f=>/^image\//.test(f.type)||/\.(heic|heif|jpe?g|png|webp)$/i.test(f.name)).slice(0,3);
   if(!files.length)return;
-  scanReset();scanView("view");
+  scanReset();scanView("view");scanRaw=files;
   const steps=["Blatt wird ausgerichtet …","Schrift wird erkannt …","Formeln und Zahlen werden geprüft …","Fast fertig …"];let si=0;
   $("sStat").textContent=steps[0];
   scanTimer=setInterval(()=>{si=Math.min(si+1,steps.length-1);$("sStat").textContent=steps[si];},1800);
@@ -788,7 +953,44 @@ $("sClose").onclick=()=>{clearInterval(scanTimer);$("scan").classList.remove("op
 $("sCam").onclick=()=>$("fCam").click();$("sGal").onclick=()=>$("fGal").click();
 $("fCam").onchange=e=>{scanFiles(e.target.files);e.target.value="";};
 $("fGal").onchange=e=>{scanFiles(e.target.files);e.target.value="";};
+const DESCRIBE_PROMPT=`Beschreibe dieses Bild so genau, dass man es danach nachzeichnen kann: Hauptmotive, Anordnung (links, rechts, oben, unten, grobe Prozentpositionen), Formen, Proportionen, Linienführung, Farben, Perspektive, Details und alle sichtbaren Texte wortwörtlich. Bei Blättern mit Text den kompletten Text zusätzlich exakt abschreiben. Bei mehreren Bildern der Reihe nach beschreiben. Nichts erfinden, Unsicheres mit [?] markieren. Gib NUR die Beschreibung aus.`;
+async function scanDescribeAndAsk(build,label,msg){
+  if(busy){$("sStat").textContent="Einen Moment, TITANOX ist noch beschäftigt.";return;}
+  $("sOther").classList.add("hidden");$("sAct").classList.add("hidden");$("sTxt").classList.add("hidden");
+  $("sFrame").classList.remove("done","stop");$("sStat").textContent=msg;
+  try{
+    const d=await visionRead(scanImgs,DESCRIBE_PROMPT);
+    pendingThumb=scanImgs[0]||null;
+    $("scan").classList.remove("open");
+    ask(build(d),label);
+  }catch(e){
+    log("Scan (Sonstiges): "+e.message);$("sFrame").classList.add("stop");$("sAct").classList.remove("hidden");$("sTxt").classList.remove("hidden");
+    $("sStat").textContent=e.message==="limit"?"Ich kann gerade nicht scannen. Bitte warte einfach 5 Minuten oder so.":"Das hat nicht geklappt ("+e.message+"). Versuch es nochmal.";
+  }
+}
+async function copyToBoard(){
+  if(!scanRaw.length)return;
+  if(busy){$("sStat").textContent="Einen Moment, TITANOX ist noch beschäftigt.";return;}
+  const urls=[];
+  try{for(const f of scanRaw)urls.push(await prep(f,false));}catch(e){$("sStat").textContent="Das Bild konnte nicht geladen werden.";return;}
+  $("scan").classList.remove("open");
+  if(mode!=="wb")setMode("wb");
+  await paintImageBlock(urls);
+  typeInto($("sayTxt"),"Fertig, ich habe dein Bild auf das Whiteboard kopiert.");
+}
+function goCustom(){
+  const i=$("sCustom").value.trim();
+  if(!i){$("sStat").textContent="Schreib kurz, was ich damit tun soll.";return;}
+  scanDescribeAndAsk(d=>i+"\n\nInhalt des Fotos (beschrieben):\n"+d,"📄 "+i.slice(0,40),"Ich schaue mir dein Bild genau an …");
+}
+$("sMore").onclick=()=>$("sOther").classList.toggle("hidden");
+$("sRedraw").onclick=()=>{if(mode!=="wb")setMode("wb");scanDescribeAndAsk(d=>"Male dieses Bild möglichst genau als saubere, detailreiche Zeichnung nach (gleiche Motive, Anordnung, Proportionen, Farben und Beschriftungen). Füge nichts hinzu.\n\nBeschreibung des Bildes:\n"+d,"🎨 Bild nachmalen","Ich schaue mir dein Bild genau an …");};
+$("sCopy").onclick=copyToBoard;
+$("sGo").onclick=goCustom;$("sCustom").addEventListener("keydown",e=>{if(e.key==="Enter")goCustom();});
 $("sExp").onclick=()=>fromScan("explain");$("sSol").onclick=()=>fromScan("solve");
+$("segWb").onclick=()=>setMode("wb");$("segChat").onclick=()=>setMode("chat");
+$("ssClose").onclick=()=>$("srcSheet").classList.remove("open");
+$("srcSheet").onclick=e=>{if(e.target.id==="srcSheet")$("srcSheet").classList.remove("open");};
 let qcOn=true;
 $("mQc").onclick=()=>{qcOn=!qcOn;$("mQc").textContent=qcOn?"✨ Qualitäts-Check: an":"✨ Qualitäts-Check: aus";};
 applyCam();
