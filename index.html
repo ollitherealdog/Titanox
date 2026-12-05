@@ -27,11 +27,8 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:0 12px calc(
 /* Board */
 #bw{flex:1;min-height:0;position:relative;border-radius:18px;overflow:hidden;background:#fff;box-shadow:0 10px 40px rgba(0,0,0,.45);animation:rise .8s .1s both}
 @keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
-#board{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
-#sheet{position:relative;min-height:100%}
-#sheet::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .9s;
- background-image:linear-gradient(#dfe6ee 1px,transparent 1px),linear-gradient(90deg,#dfe6ee 1px,transparent 1px);background-size:28px 28px}
-#sheet.math::before{opacity:1}
+#board{position:absolute;inset:0;overflow:hidden;touch-action:none;cursor:grab;--gx:0px;--gy:0px;--gs:28px}#board.drag{cursor:grabbing}
+#sheet{position:absolute;left:0;top:0;width:100%;transform-origin:0 0;will-change:transform}
 #sheet svg{position:relative;width:100%;height:auto;display:block}
 #hint{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:#8b8ba3;text-align:center;padding:24px;pointer-events:none}
 #hint p{font-family:var(--hand);font-size:22px;color:#6c6c88}
@@ -126,10 +123,50 @@ body.chatmode #chat{display:flex}
 #splash.fly::before{opacity:0}
 #splash.fly .pen,#splash.fly svg,#splash.fly .s,#splash.fly .sp{opacity:0!important;transition:opacity .2s}
 .logo{opacity:0;transition:opacity .3s}body.ready .logo{opacity:1}
-#sheet{padding-bottom:45vh}.blk{position:relative}
+.blk{position:relative;padding-top:14px;margin-bottom:90px}
 #dpen{position:absolute;z-index:4;font-size:30px;line-height:1;pointer-events:none;transform:translate(-4px,-88%);transform-origin:0 100%;animation:penw .22s infinite alternate ease-in-out;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
 @keyframes penw{from{rotate:-9deg}to{rotate:6deg}}
 #skip{position:absolute;right:12px;bottom:12px;z-index:4;border:0;border-radius:99px;padding:9px 14px;font-weight:700;font-size:13px;background:rgba(18,16,43,.88);color:#fff;cursor:pointer;animation:pop .4s both}
+#board::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .6s;background-size:var(--gs) var(--gs);background-position:var(--gx) var(--gy)}
+#board.math::before{opacity:1;background-image:linear-gradient(#dfe6ee 1px,transparent 1px),linear-gradient(90deg,#dfe6ee 1px,transparent 1px)}
+#board.dots::before{opacity:1;background-image:radial-gradient(#b9c2d3 1.4px,transparent 1.6px)}
+#board.lined::before{opacity:1;background-image:linear-gradient(#cfdcf0 1px,transparent 1px)}
+.cap{display:inline-block;margin:0 0 10px 14px;padding:4px 12px;border-radius:99px;background:#eef1ff;color:#4b4a86;font-size:15px;font-family:var(--hand);max-width:90%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;animation:fd .6s both}
+#tools{position:absolute;left:10px;bottom:10px;z-index:4;display:flex;flex-direction:column;gap:6px}
+#tools button{width:36px;height:36px;border:0;border-radius:12px;background:rgba(18,16,43,.82);color:#fff;font-size:16px;cursor:pointer;backdrop-filter:blur(6px);transition:transform .15s,background .2s}
+#tools button:hover{background:rgba(61,56,140,.95)}#tools button:active{transform:scale(.86)}
+#fol{justify-content:flex-start}#fol:empty{display:none}
+#fol .chip{background:var(--bg);border-color:var(--line);color:var(--ink);font-size:13px;padding:6px 11px}
+#fol .chip:hover{background:var(--line)}
+body.chatmode #fol{display:none}
+#scan{position:fixed;inset:0;z-index:25;background:rgba(8,6,24,.9);display:none;align-items:center;justify-content:center;padding:14px}
+#scan.open{display:flex;animation:pop .3s both}
+.sbox{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px;width:100%;max-width:520px;max-height:92vh;overflow:auto;display:flex;flex-direction:column;gap:12px}
+.sbox h3{font-family:var(--hand);font-size:26px;background:linear-gradient(90deg,var(--a),var(--b));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sbox p{color:var(--dim);font-size:14px;line-height:1.45}
+.sbox .row button,#sClose{flex:1;border:0;border-radius:12px;padding:12px;font-weight:700;font-size:15px;cursor:pointer;background:var(--line);color:var(--ink);transition:transform .15s}
+.sbox .row button:active,#sClose:active{transform:scale(.95)}
+.sbox .row button.p{background:linear-gradient(135deg,var(--a),var(--b));color:#12102b}
+#sPick .row{margin-top:10px}
+#sFrame{position:relative;border-radius:14px;overflow:hidden;background:#0c0a20;min-height:150px;max-height:36vh;display:flex;align-items:center;justify-content:center}
+#sImgs{display:flex;gap:6px;padding:8px;overflow:auto;max-width:100%}
+#sImgs img{max-height:32vh;max-width:100%;border-radius:8px;animation:pop .5s both}
+.beam{position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,transparent,var(--a),var(--b),transparent);box-shadow:0 0 18px 6px rgba(61,214,245,.5);animation:beam 1.5s ease-in-out infinite alternate}
+@keyframes beam{to{top:calc(100% - 3px)}}
+.sc{position:absolute;width:22px;height:22px;border:3px solid var(--a);animation:pulse2 1.1s infinite alternate}
+.sc.tl{top:8px;left:8px;border-right:0;border-bottom:0;border-top-left-radius:8px}
+.sc.tr{top:8px;right:8px;border-left:0;border-bottom:0;border-top-right-radius:8px}
+.sc.bl{bottom:8px;left:8px;border-right:0;border-top:0;border-bottom-left-radius:8px}
+.sc.br{bottom:8px;right:8px;border-left:0;border-top:0;border-bottom-right-radius:8px}
+@keyframes pulse2{to{opacity:.35;transform:scale(.85)}}
+#sFrame.done .beam,#sFrame.done .sc,#sFrame.stop .beam,#sFrame.stop .sc{display:none}
+#sFrame.done::after{content:"✓";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:72px;color:#06d6a0;background:rgba(6,214,160,.2);animation:flash 1s both;pointer-events:none}
+@keyframes flash{0%{opacity:0;transform:scale(.6)}30%{opacity:1;transform:scale(1.1)}100%{opacity:0;transform:scale(1)}}
+#sStat{font-size:14px;color:var(--ink);animation:fd .4s both}
+#sTxt{width:100%;min-height:170px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px;font-size:14px;line-height:1.5;resize:vertical;font-family:inherit;animation:fd .5s both}
+#sAct button{animation:pop .5s cubic-bezier(.2,1.5,.4,1) both}
+#sClose{flex:none;background:none;color:var(--dim)}
+.th{display:block;max-width:190px;border-radius:10px;margin-bottom:6px}
 </style>
 </head>
 <body>
@@ -145,6 +182,20 @@ body.chatmode #chat{display:flex}
 <div id="dbg"><div class="box"><b>🐞 Fehler-Info</b>
  <textarea id="dbgTxt" readonly></textarea>
  <div class="row"><button class="p" id="dbgTest">Verbindung testen</button><button id="dbgCopy">Kopieren</button><button id="dbgClose">Schließen</button></div></div></div>
+<input type="file" id="fCam" accept="image/*" capture="environment" hidden>
+<input type="file" id="fGal" accept="image/*" multiple hidden>
+<div id="scan"><div class="sbox">
+ <h3>📄 Blatt scannen</h3>
+ <div id="sPick"><p>Hast du Hausaufgaben, Fragen oder Aufgaben? Scanne sie hier ein: Mach ein Foto vom Blatt oder lade es aus deiner Galerie hoch. TITANOX liest alles ab und du prüfst den Text, bevor es losgeht.</p>
+  <div class="row"><button class="p" id="sCam">📷 Foto machen</button><button id="sGal">🖼️ Aus Galerie</button></div></div>
+ <div id="sView" class="hidden">
+  <div id="sFrame"><div id="sImgs"></div><div class="beam"></div><i class="sc tl"></i><i class="sc tr"></i><i class="sc bl"></i><i class="sc br"></i></div>
+  <div id="sStat"></div>
+  <textarea id="sTxt" class="hidden" spellcheck="false"></textarea>
+  <div class="row hidden" id="sAct"><button class="p" id="sExp">💡 Erklären</button><button id="sSol">✅ Lösen</button></div>
+ </div>
+ <button id="sClose">Abbrechen</button>
+</div></div>
 <div id="app">
  <header>
   <div class="logo">Titanox</div>
@@ -154,7 +205,11 @@ body.chatmode #chat{display:flex}
   <button id="mWb" class="act">🧠 Whiteboard-Modus</button>
   <button id="mChat">💬 Chat-Modus</button>
   <button id="mSave">📷 In Galerie speichern</button>
+  <button id="mScan">📄 Blatt scannen</button>
   <button id="mWeb">🌐 Websuche: an</button>
+  <button id="mPaper">📄 Papier: automatisch</button>
+  <button id="mSpeed">🚶 Maltempo: normal</button>
+  <button id="mQc">✨ Qualitäts-Check: an</button>
   <button id="mDbg">🐞 Fehler-Info</button>
   <button id="mClear">🧹 Alles löschen</button>
  </div>
@@ -163,13 +218,16 @@ body.chatmode #chat{display:flex}
    <div id="board"><div id="sheet"></div></div>
    <div id="hint"><p>Was soll ich dir aufzeichnen?</p><div class="chips" id="wbChips"></div></div>
    <div id="think"><b>✏️</b> <span id="thinkTxt"></span></div>
-   <button id="skip" class="hidden">⏩ Überspringen</button><div id="dpen" class="hidden">✏️</div>
+   <button id="skip" class="hidden">⏩ Überspringen</button>
+   <div id="tools"><button id="zIn" title="Vergrößern">＋</button><button id="zOut" title="Verkleinern">－</button><button id="zFit" title="Alles anzeigen">⤢</button><button id="bPrev" title="Voriges Bild">▲</button><button id="bNext" title="Nächstes Bild">▼</button><button id="bUndo" title="Letztes Bild entfernen">↩</button></div><div id="dpen" class="hidden">✏️</div>
   </div>
   <div id="chat"></div>
   <div id="ai">
    <div class="head"><i class="orb"></i><b>TITANOX</b><small id="stat">bereit</small></div>
    <div id="say"><span id="sayTxt">Bereit. Sag oder schreib mir, was ich erklären oder zeichnen soll.</span></div>
+   <div class="chips" id="fol"></div>
    <div class="row">
+    <button class="icon" id="scanBtn" title="Blatt scannen">📷</button>
     <button class="icon" id="micBtn" title="Reinsprechen">🎤</button>
     <input type="text" id="inp" placeholder="Frag TITANOX …" autocomplete="off">
     <button class="icon send" id="sendBtn">➤</button>
@@ -185,20 +243,33 @@ let okModel=null;
 const LIMIT_MSG="Ich kann gerade nicht zeichnen. Bitte warte einfach 5 Minuten oder so.";
 const MATH_RE=/mathe|term\b|terme|gleichung|rechn|bruch|brüche|funktion|ableit|integral|geometrie|dreieck|parabel|wurzel|potenz|prozent|addier|subtrahier|multiplizier|dividier|\d\s*[+\-*/×:÷x]\s*\d|x\s*=|=\s*\d/i;
 const $=id=>document.getElementById(id);
-let mode="wb",busy=false,voiceMode=false,rec=null,webOn=true,skip=false,wbHist=[],chatHist=[],theme="plain";
+let mode="wb",busy=false,voiceMode=false,rec=null,webOn=true,skip=false,wbHist=[],chatHist=[],theme="plain",cam={x:0,y:0,k:1},follow=true,paperPref="auto",speedMul=1;
 
 setTimeout(fly,3400);
 
-const PLAN_SYS=`Du bist TITANOX, ein Meister-Illustrator und Lehrer auf einem unendlich großen Whiteboard. Der Nutzer will etwas erklärt und/oder gezeichnet haben. Antworte NUR als JSON: {"theme":"math" oder "plain","needs_search":true oder false,"query":"Suchanfrage oder leer","height":Zahl zwischen 600 und 3000,"plan":"..."}.
-theme "math" bei Mathe, Rechnen, Terme, Gleichungen, Funktionen, Geometrie, sonst "plain".
+const PLAN_SYS=`Du bist TITANOX, ein Meister-Illustrator und Lehrer auf einem unendlich großen Whiteboard. Der Nutzer will etwas erklärt, gezeichnet oder geschrieben haben. Antworte NUR als JSON:
+{"kind":"zeichnung" oder "zettel" oder "mathe" oder "diagramm","theme":"math" oder "plain","needs_search":true oder false,"query":"Suchanfrage oder leer","height":Zahl 600-3000,"musts":["..."],"avoid":["..."],"plan":"..."}
+kind: "zettel" für Zettel, Notiz, Brief, Einkaufsliste, Nachricht, Schild, Einladung u. Ä.; "mathe" für Rechnen, Terme, Gleichungen, Funktionen, Geometrie; "diagramm" für Schnittbilder, Aufbau, Ablauf, Vergleiche und Erklärschemata; sonst "zeichnung".
+theme: "math" bei Mathe, sonst "plain".
+musts: ALLE konkreten Vorgaben des Nutzers als kurze Liste (Inhalt, Ton, Wörter, Anzahl, Farben, Stil, was genau gezeichnet oder geschrieben werden soll).
+avoid: was NICHT vorkommen darf: alles, was der Nutzer nicht verlangt hat (keine Deko, keine Hintergrundmotive, keine Weihnachtsbäume, Sterne, Schneeflocken, Herzen usw.), plus ausdrückliche Verbote.
+Befolge die Anfrage wörtlich und füge nichts Unverlangtes hinzu.
 needs_search nur true, wenn aktuelle oder sehr spezielle Fakten nötig sind (Neuigkeiten, aktuelle Produkte, Zahlen, Personen) und du unsicher bist.
-plan: ausführlicher Bauplan auf Deutsch (max. 250 Wörter): Komposition in Zonen mit ungefähren Koordinaten (Fläche 800 breit, Höhe = height), alle Objekte und Details, Beschriftungen, Farbpalette, Reihenfolge des Malens (erst große Umrisse, dann Flächen und Details, zuletzt Text).
+plan: ausführlicher Bauplan auf Deutsch (max. 250 Wörter): Komposition in klar getrennten Zonen mit Koordinaten (Fläche 800 breit, Höhe = height, Rand mindestens 40), alle Objekte und Details, Beschriftungen mit Platz, Farbpalette (max. 5 Farben), Reihenfolge des Malens (erst große Umrisse, dann Flächen und Details, zuletzt Text).
 Bei "detailliert", "wie wird ... gebaut oder gemacht" oder "was ist drin" plane ein Schnittbild oder eine Explosionsdarstellung mit nummerierten Teilen und Legende (Haus: Fundament, Wände, Dach, Leitungen, Dämmung, Fenster; iPhone: Display, Akku, Platine mit Chip, Kameras, Lautsprecher, Gehäuse).
-Bei Kombinationen (z. B. Keks plus Mathe) verbinde Objekt und Erklärung (z. B. Keks in gleiche Teile geteilt für Brüche). Mathe: Rechenschritte untereinander, Zeilenabstand ca. 60, Graphen mit Achsen.`;
-const DRAW_SYS=`Du bist TITANOX, Meister-Illustrator und Lehrer. Du bekommst eine Anfrage, eine Höhe H und einen Bauplan (evtl. mit Web-Fakten). Setze ihn PERFEKT um. Antworte NUR als JSON: {"say":"...","svg":"..."}.
-say: gesprochene Erklärung auf Deutsch, klar und freundlich, ohne Markdown und Emojis. Normal 3-6 Sätze; bei "detailliert", "wie wird gemacht" oder "was ist drin" 8-14 Sätze, die jedes Teil der Zeichnung der Reihe nach erklären.
+Bei Kombinationen (z. B. Keks plus Mathe) verbinde Objekt und Erklärung (z. B. Keks in gleiche Teile geteilt für Brüche).
+Bei "Quiz" bezieht sich die Anfrage auf das zuletzt Besprochene: 3 nummerierte Fragen mit Antwortmöglichkeiten, die Lösungen klein ganz unten.`;
+const DRAW_SYS=`Du bist TITANOX, Meister-Illustrator, Schönschreiber und Lehrer. Du bekommst eine Anfrage, Art, Höhe H, Vorgaben, Verbote und einen Bauplan (evtl. mit Web-Fakten). Setze alles PERFEKT, sauber und detailreich um. Antworte NUR als JSON: {"say":"...","follow":["...","...","..."],"svg":"..."}.
+follow: genau 3 kurze Folgevorschläge (max. 5 Wörter), z. B. Vertiefung, Quiz dazu, einfacher erklärt.
+say: gesprochene Erklärung auf Deutsch, klar und freundlich, ohne Markdown und Emojis. Normal 3-6 Sätze; bei "detailliert", "ausführlich", "wie wird gemacht" oder "was ist drin" 8-14 Sätze, die jedes Teil der Zeichnung der Reihe nach erklären. Bei einem Zettel genügt ein Satz.
 svg: ein komplettes <svg viewBox="0 0 800 H" xmlns="http://www.w3.org/2000/svg">. Erlaubt: path, line, circle, ellipse, rect, polyline, polygon, text, g, defs mit linearGradient. Kein Hintergrund. Die REIHENFOLGE der Elemente ist die Reihenfolge des Malens: erst Umrisse, dann Flächen und Details, Beschriftungen jeweils zuletzt.
-Qualität: viele saubere Details, stimmige Proportionen, dunkle Konturen (#2b2d42, Strichstärke 2-4, stroke-linecap="round" und stroke-linejoin="round"), satte schöne Farben (#ef476f, #118ab2, #06d6a0, #ffd166, #8338ec, #f4a261), Schatten und Lichter mit zweiter Farbe, nichts am Rand abgeschnitten. Text: font-family="Trebuchet MS,sans-serif", Größe 22-32, gut lesbar, nichts überlappt, Beschriftungen mit Linien zu den Teilen. Alles innerhalb 800 x H.`;
+GEHORSAM: Halte die Vorgaben des Nutzers strikt ein. Zeichne NICHTS, was nicht verlangt wurde oder zum Verständnis nötig ist (keine Deko, keine Hintergrundmotive, keine Weihnachtsbäume), und nichts aus der Liste NICHT zeichnen.
+ORDNUNG: Rand mindestens 40. Zonen aus dem Bauplan einhalten, Elemente an einem 20er-Raster ausrichten, gleiche Abstände, gerade Linien wirklich gerade, Formen symmetrisch wo es passt, Pfade sauber geschlossen (Z). Text: font-family="Trebuchet MS,sans-serif", Größe 22-32, linksbündig am gleichen x oder mittig am gleichen x. Zeichenbreite ungefähr 0.55 mal Schriftgröße, nie breiter als 720; lange Sätze auf mehrere Zeilen umbrechen, Zeilenabstand mindestens 1.4 mal Schriftgröße. Beschriftungen in freien Bereichen neben dem Objekt, mit geraden Führungslinien, nie über Zeichnungsteilen, mindestens 12 Abstand zwischen Textblöcken. Nichts überlappt, außer gewollte Schichten und Schatten. Gleiche Rollen, gleiche Strichstärke (Kontur 3, Details 2, Hilfslinien 1.5), stroke-linecap="round" und stroke-linejoin="round".
+DETAILS: Objekte aus vielen Teilen aufbauen (etwa 80-250 Elemente): halbtransparente Schattenflächen (fill-opacity), Lichtreflexe, Schraffuren, Fugen, Schrauben, Fensterkreuze, Maserung, kleine Konturdetails. Volumen mit linearGradient in defs (ids kurz und eindeutig). Dunkle Konturen (#2b2d42), satte stimmige Farben (#ef476f, #118ab2, #06d6a0, #ffd166, #8338ec, #f4a261) in einer klaren Palette. Stimmige Proportionen. Alles innerhalb 800 x H.`;
+const NOTE_RULES="Regeln für Zettel, Notiz oder Brief: Zeichne NUR ein gerades Blatt Papier (keine Drehung, dezenter Schatten, optional feine Linien oder Karo) und darauf den Text GENAU wie gewünscht in Handschrift (font-family=\"Segoe Script,Bradley Hand,Brush Script MT,cursive\", Größe 26-32, dunkelblau oder schwarz). Zeilen sauber untereinander (Zeilenabstand 46, Rand 60), nichts ragt über das Blatt. Keine zusätzlichen Motive, keine Deko, keine Hintergründe, keine Symbole, außer der Nutzer verlangt sie ausdrücklich. Ist der Inhalt nicht vorgegeben (zum Beispiel 'aus Spaß'), erfinde einen passenden Text im Ton der Anfrage.";
+const MATH_RULES="Regeln für Mathe: Überschrift fett, Rechenschritte links bündig bei x=60 untereinander, Zeilenabstand 56, pro Zeile eine Rechnung, Gleichheitszeichen untereinander ausgerichtet, Ergebnis farbig umrahmt. Graphen: Achsen mit Pfeilen, Skalenstriche mit Zahlen, helles Gitter, kräftige Kurve, wichtige Punkte beschriftet.";
+const DIAG_RULES="Regeln für Schnittbilder und Schemata: Objekt groß in einer Hälfte, Beschriftungen in einer sauberen Spalte daneben, nummerierte Kreise (r=14) an den Teilen, gerade Führungslinien ohne Kreuzungen, Legende mit Nummer und Name unten oder seitlich.";
+const CRIT_PROMPT=`Du bist ein strenger Qualitätsprüfer für Whiteboard-Zeichnungen. Prüfe das Bild auf: 1) überlappende oder abgeschnittene Texte und Teile, 2) unordentliche, schiefe oder unlogische Stellen, 3) zu leere oder zu grobe Stellen mit zu wenig Details, 4) Dinge, die der Nutzer NICHT verlangt hat (Deko, Hintergrundmotive), 5) fehlende verlangte Dinge, 6) Rechtschreibfehler im Bild. Antworte NUR als JSON: {"ok":true oder false,"probleme":["konkrete kurze Korrekturanweisung mit Position (z. B. oben links)", ...]} mit höchstens 6 Punkten. ok nur dann true, wenn nichts Wesentliches zu verbessern ist.`;
 const RESEARCH_SYS="Du bist ein Recherche-Assistent. Suche im Web nach der Anfrage und fasse die wichtigsten, aktuellen Fakten auf Deutsch knapp zusammen (max. 250 Wörter, nur Fakten).";
 const CHAT_SYS="Du bist TITANOX, eine freundliche, schlaue und witzige KI. Antworte auf Deutsch, klar und hilfreich. Nutze die Websuche, wenn es um Aktuelles oder Dinge geht, bei denen du unsicher bist. Du darfst **fett**, `code` und Codeblöcke verwenden.";
 
@@ -213,6 +284,7 @@ async function post(model,messages,json,extra){
 async function tryModel(m,messages,json,opts){
   const ex={},ex2={};
   if(opts.max){ex.max_tokens=opts.max;ex2.max_tokens=opts.max;}
+  if(opts.temp!=null){ex.temperature=opts.temp;ex2.temperature=opts.temp;}
   if(m.startsWith("openai/")){ex.reasoning_effort=opts.effort||"low";
     if(opts.search){ex.tools=[{type:"browser_search"}];if(opts.force)ex.tool_choice="required";}}
   let r=await post(m,messages,json,ex);
@@ -295,7 +367,7 @@ function md(t){
 }
 function setState(txt,cls){$("stat").textContent=txt;$("ai").classList.toggle("think",cls==="think");}
 function chips(list,box){box.innerHTML="";list.forEach(q=>{const b=document.createElement("button");b.className="chip";b.textContent=q;b.onclick=()=>ask(q);box.appendChild(b);});}
-function setTheme(t){theme=t;$("sheet").classList.toggle("math",t==="math");}
+function setTheme(t,force){if(paperPref!=="auto"&&!force)t=paperPref;theme=t;const b=$("board");["math","dots","lined"].forEach(c=>b.classList.toggle(c,t===c));}
 
 /* Whiteboard (unendlich: Blöcke werden untereinander gemalt) */
 function cleanSvg(code){
@@ -311,22 +383,132 @@ function anim(ms,fn){
       const p=Math.min(1,(t-t0)/Math.max(ms,1));fn(p);p<1?requestAnimationFrame(f):res();})(t0);});
 }
 function bbox(el){try{return el.getBBox()}catch{return{x:0,y:0,width:0,height:0}}}
+function applyCam(){
+  $("sheet").style.transform=`translate(${cam.x}px,${cam.y}px) scale(${cam.k})`;
+  const b=$("board");b.style.setProperty("--gs",28*cam.k+"px");b.style.setProperty("--gx",cam.x+"px");b.style.setProperty("--gy",cam.y+"px");
+}
+function camTo(x,y,k,ms=500){
+  const s0={...cam};
+  return new Promise(res=>{const t0=performance.now();
+    (function f(t){const p=Math.min(1,(t-t0)/ms),e=1-Math.pow(1-p,3);
+      cam={x:s0.x+(x-s0.x)*e,y:s0.y+(y-s0.y)*e,k:s0.k+(k-s0.k)*e};applyCam();p<1?requestAnimationFrame(f):res();})(t0);});
+}
+function zoomAt(f,cx,cy){const nk=Math.max(0.1,Math.min(6,cam.k*f));f=nk/cam.k;cam.x=cx-(cx-cam.x)*f;cam.y=cy-(cy-cam.y)*f;cam.k=nk;applyCam();}
+function fitAll(){
+  const w=$("sheet").offsetWidth,h=$("sheet").offsetHeight,bw=$("board").clientWidth,bh=$("board").clientHeight;
+  if(!h){camTo(0,0,1,300);return;}
+  const k=Math.max(0.1,Math.min(bw/w,bh/h,1)*0.96);
+  camTo((bw-w*k)/2,(bh-h*k)/2,k,500);
+}
+function focusBlock(h){camTo(0,-(h.offsetTop-8),1,600);}
+function stepBlock(dir){
+  follow=false;
+  const bl=[...$("sheet").querySelectorAll(".blk")];if(!bl.length)return;
+  const top=-cam.y/cam.k;let i=0;bl.forEach((b,j)=>{if(b.offsetTop<=top+30)i=j;});
+  const n=Math.max(0,Math.min(bl.length-1,i+dir));
+  camTo(cam.k<=1.05?0:cam.x,-(bl[n].offsetTop-8)*cam.k,cam.k,500);
+}
+async function undoLast(){
+  skip=true;if(curPaint)await curPaint;
+  const bl=$("sheet").querySelectorAll(".blk");if(!bl.length)return false;
+  bl[bl.length-1].remove();wbHist.splice(-2);$("fol").innerHTML="";
+  if(bl.length===1){$("hint").classList.remove("hidden");camTo(0,0,1,300);}else fitAll();
+  return true;
+}
+(function(){
+  const b=$("board"),pts=new Map();let last=null;
+  const rel=e=>{const r=b.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};};
+  const pinch=()=>{const v=[...pts.values()];return v.length<2?{d:0,cx:0,cy:0}:{d:Math.hypot(v[0].x-v[1].x,v[0].y-v[1].y),cx:(v[0].x+v[1].x)/2,cy:(v[0].y+v[1].y)/2};};
+  b.addEventListener("wheel",e=>{e.preventDefault();follow=false;const p=rel(e);
+    if(e.ctrlKey||e.metaKey)zoomAt(Math.exp(-e.deltaY*0.01),p.x,p.y);else{cam.x-=e.deltaX;cam.y-=e.deltaY;applyCam();}},{passive:false});
+  b.addEventListener("pointerdown",e=>{try{b.setPointerCapture(e.pointerId)}catch{};pts.set(e.pointerId,rel(e));follow=false;b.classList.add("drag");last=pinch();});
+  b.addEventListener("pointermove",e=>{if(!pts.has(e.pointerId))return;const prev=pts.get(e.pointerId),cur=rel(e);pts.set(e.pointerId,cur);
+    if(pts.size===1){cam.x+=cur.x-prev.x;cam.y+=cur.y-prev.y;applyCam();}
+    else{const n=pinch();if(last&&last.d>0){zoomAt(n.d/last.d,n.cx,n.cy);cam.x+=n.cx-last.cx;cam.y+=n.cy-last.cy;applyCam();}last=n;}});
+  const up=e=>{pts.delete(e.pointerId);if(!pts.size)b.classList.remove("drag");last=pinch();};
+  b.addEventListener("pointerup",up);b.addEventListener("pointercancel",up);
+  b.addEventListener("dblclick",e=>{const p=rel(e);if(cam.k>1.2)fitAll();else zoomAt(2,p.x,p.y);});
+})();
 function movePen(el,x,y){
   const m=el.getScreenCTM();if(!m)return;
   const p=new DOMPoint(x,y).matrixTransform(m),bw=$("bw").getBoundingClientRect(),bd=$("board").getBoundingClientRect();
   const pen=$("dpen");pen.style.left=(p.x-bw.left)+"px";pen.style.top=(p.y-bw.top)+"px";
-  if(p.y>bd.top+bd.height*0.7)$("board").scrollTop+=(p.y-(bd.top+bd.height*0.55))*0.12;
+  if(!follow)return;
+  const rx=p.x-bd.left,ry=p.y-bd.top;let dx=0,dy=0;
+  if(ry>bd.height*0.75)dy=ry-bd.height*0.55;else if(ry<bd.height*0.1)dy=ry-bd.height*0.3;
+  if(rx>bd.width*0.88)dx=rx-bd.width*0.6;else if(rx<bd.width*0.08)dx=rx-bd.width*0.4;
+  if(dx||dy){cam.x-=dx*0.12;cam.y-=dy*0.12;applyCam();}
+}
+let blkN=0;
+function nsIds(svg){
+  const ids=[...svg.querySelectorAll("[id]")].map(e=>e.id);if(!ids.length)return;
+  const p="b"+(++blkN)+"_";
+  svg.querySelectorAll("*").forEach(e=>[...e.attributes].forEach(a=>{
+    let v=a.value,ch=false;
+    ids.forEach(id=>{if(v.includes("url(#"+id+")")){v=v.split("url(#"+id+")").join("url(#"+p+id+")");ch=true;}
+      if((a.name==="href"||a.name==="xlink:href")&&v==="#"+id){v="#"+p+id;ch=true;}});
+    if(ch)e.setAttribute(a.name,v);}));
+  svg.querySelectorAll("[id]").forEach(e=>{e.id=p+e.id;});
+}
+function fixTexts(svg){
+  const vb=svg.viewBox.baseVal,W=vb.width||800,H=vb.height||500,m=14;
+  svg.querySelectorAll("text").forEach(t=>{
+    if(t.closest("defs")||t.closest("[transform]"))return;
+    let bb;try{bb=t.getBBox();}catch{return;}
+    if(!bb.width)return;
+    if(bb.width>W-2*m){const fs=parseFloat(getComputedStyle(t).fontSize)||24;t.setAttribute("font-size",Math.max(12,fs*(W-2*m)/bb.width*0.98));t.style.fontSize="";bb=t.getBBox();}
+    let dx=0,dy=0;
+    if(bb.x<m)dx=m-bb.x;else if(bb.x+bb.width>W-m)dx=(W-m)-(bb.x+bb.width);
+    if(bb.y<m)dy=m-bb.y;else if(bb.y+bb.height>H-m)dy=(H-m)-(bb.y+bb.height);
+    if(dx||dy)t.setAttribute("transform","translate("+dx+" "+dy+")");
+  });
+}
+async function svgJpeg(code){
+  const sv=cleanSvg(code);if(!sv)return null;
+  if(!sv.getAttribute("viewBox"))sv.setAttribute("viewBox","0 0 800 500");
+  const vb=sv.getAttribute("viewBox").split(/[\s,]+/).map(Number),W=vb[2]||800,H=vb[3]||500;
+  sv.setAttribute("xmlns","http://www.w3.org/2000/svg");sv.setAttribute("width",W);sv.setAttribute("height",H);
+  const str=new XMLSerializer().serializeToString(sv).replace(/(<svg[^>]*>)/,'$1<rect width="'+W+'" height="'+H+'" fill="#fff"/>');
+  const img=new Image();
+  await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(str);});
+  const sc=Math.min(1.6,1800/Math.max(W,H)),cv=document.createElement("canvas");
+  cv.width=Math.round(W*sc);cv.height=Math.round(H*sc);
+  const x=cv.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,cv.width,cv.height);x.drawImage(img,0,0,cv.width,cv.height);
+  return cv.toDataURL("image/jpeg",0.85);
+}
+async function critique(code,request,musts){
+  const jpg=await svgJpeg(code);if(!jpg)return null;
+  const msgs=[{role:"user",content:[{type:"text",text:CRIT_PROMPT+"\nAnfrage des Nutzers: "+request.slice(0,600)+(musts?"\nVorgaben: "+musts:"")},{type:"image_url",image_url:{url:jpg}}]}];
+  for(const m of VISION_MODELS){
+    try{
+      let r=await post(m,msgs,false,{temperature:0.1,max_tokens:1500,reasoning_format:"hidden"});
+      if(r.status===400)r=await post(m,msgs,false,{temperature:0.1,max_tokens:1500});
+      if(!r.ok){log("Prüfer "+m+" → "+r.status);continue;}
+      const t=((await r.json()).choices[0].message.content||"").replace(/<think>[\s\S]*?<\/think>/g,"");
+      const a=t.indexOf("{"),b=t.lastIndexOf("}");
+      if(a>=0&&b>a){const c=JSON.parse(t.slice(a,b+1));log("Prüfung: "+JSON.stringify(c).slice(0,400));return c;}
+    }catch(e){log("Prüfer-Fehler: "+e);}
+  }
+  return null;
+}
+async function refine(o,problems,brief,hist){
+  const msgs=[{role:"system",content:DRAW_SYS},...hist,{role:"user",content:brief},
+    {role:"assistant",content:JSON.stringify({say:o.say||"",follow:o.follow||[],svg:o.svg})},
+    {role:"user",content:"Die Prüfung deines Bildes ergab diese Probleme:\n- "+problems.slice(0,6).join("\n- ")+"\nGib das KORRIGIERTE komplette JSON zurück ({\"say\",\"follow\",\"svg\"}). Ändere nur, was nötig ist, und behalte alles Gute und alle Details. Halte dich strikt an die Vorgaben."}];
+  try{return parseJson(await call(msgs,true,{effort:"low",max:20000,temp:0.3}));}
+  catch(e){log("Verbesserung fehlgeschlagen: "+e.message);return null;}
 }
 let curPaint=null;
-function paintBlock(code){curPaint=doPaint(code).finally(()=>{curPaint=null;$("dpen").classList.add("hidden");$("skip").classList.add("hidden");});return curPaint;}
-async function doPaint(code){
+function paintBlock(code,title){curPaint=doPaint(code,title).finally(()=>{curPaint=null;$("dpen").classList.add("hidden");$("skip").classList.add("hidden");});return curPaint;}
+async function doPaint(code,title){
   const clean=cleanSvg(code);if(!clean)throw new Error("SVG nicht lesbar");
   if(!clean.getAttribute("viewBox"))clean.setAttribute("viewBox","0 0 800 500");
   clean.removeAttribute("width");clean.removeAttribute("height");
   skip=false;$("hint").classList.add("hidden");
   const holder=document.createElement("div");holder.className="blk";
-  const svg=document.importNode(clean,true);holder.appendChild(svg);$("sheet").appendChild(holder);
-  const items=[...svg.querySelectorAll("path,line,circle,ellipse,rect,polyline,polygon,text")].map(el=>{
+  const cap=document.createElement("div");cap.className="cap";cap.textContent="✦ "+String(title||"").slice(0,70);holder.appendChild(cap);
+  const svg=document.importNode(clean,true);nsIds(svg);holder.appendChild(svg);$("sheet").appendChild(holder);fixTexts(svg);
+  const items=[...svg.querySelectorAll("path,line,circle,ellipse,rect,polyline,polygon,text")].filter(el=>!el.closest("defs,clipPath,mask,pattern,marker")).map(el=>{
     const it={el};
     if(el.tagName==="text"){it.kind="text";it.ms=Math.min(1400,200+el.textContent.length*28);el.style.opacity=0;return it;}
     let len=0;try{len=el.getTotalLength()}catch{}
@@ -336,8 +518,8 @@ async function doPaint(code){
     else{it.kind="fill";it.ms=260;el.style.opacity=0;}
     return it;
   });
-  const total=items.reduce((a,i)=>a+i.ms,0),f=Math.min(1,65000/Math.max(total,1));
-  $("board").scrollTo({top:Math.max(0,holder.offsetTop-8),behavior:"smooth"});
+  const total=items.reduce((a,i)=>a+i.ms,0),f=Math.min(1,65000/Math.max(total,1))*speedMul;
+  focusBlock(holder);follow=true;
   $("dpen").classList.remove("hidden");$("skip").classList.remove("hidden");
   for(const it of items){
     if(skip)break;const el=it.el,ms=it.ms*f;
@@ -361,7 +543,9 @@ async function exportImage(){
     c.setAttribute("x",0);c.setAttribute("y",y);c.setAttribute("width",w);c.setAttribute("height",h);
     parts+=new XMLSerializer().serializeToString(c);y+=h+20;});
   const H=y;
-  const grid=theme==="math"?`<defs><pattern id="gp" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="#dfe6ee"/></pattern></defs><rect width="${W}" height="${H}" fill="url(#gp)"/>`:"";
+  const pt=w=>`<pattern id="gp" width="28" height="28" patternUnits="userSpaceOnUse">${w}</pattern>`;
+  const PAT={math:pt('<path d="M28 0H0V28" fill="none" stroke="#dfe6ee"/>'),dots:pt('<circle cx="14" cy="14" r="1.6" fill="#b9c2d3"/>'),lined:pt('<path d="M0 27.5H28" stroke="#cfdcf0"/>')};
+  const grid=PAT[theme]?`<defs>${PAT[theme]}</defs><rect width="${W}" height="${H}" fill="url(#gp)"/>`:"";
   const str=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" fill="#fff"/>${grid}${parts}</svg>`;
   const sc=Math.min(2,12000/H);
   const img=new Image();
@@ -380,7 +564,7 @@ async function exportImage(){
 function scrollChat(){$("chat").scrollTop=1e9;}
 function showWelcome(){
   $("chat").innerHTML='<div id="welcome"><i class="orb"></i><h2>Hi, ich bin Titanox</h2><p>Frag mich alles, ich helfe dir.</p><div class="chips" id="chChips"></div></div>';
-  chips(["Erzähl mir einen Witz","Erkläre mir Schwarze Löcher","Gib mir eine Lernidee","Schreib ein kurzes Gedicht"],$("chChips"));
+  chips(["Erzähl mir einen Witz","Erkläre mir Schwarze Löcher","Gib mir eine Lernidee","Schreib ein kurzes Gedicht"],$("chChips"));scanChip($("chChips"));
 }
 function addMsg(cls,text,typed){
   $("welcome")?.remove();
@@ -390,7 +574,7 @@ function addMsg(cls,text,typed){
   if(cls==="me"){b.textContent=text;}
   else if(typed){typeInto(b,text,()=>{b.innerHTML=md(text);addCopy(row,text);scrollChat();},scrollChat);}
   else{b.innerHTML=md(text);addCopy(row,text);}
-  scrollChat();
+  scrollChat();return b;
 }
 function addCopy(row,text){const c=document.createElement("button");c.className="cp";c.textContent="⧉";c.onclick=()=>{navigator.clipboard?.writeText(text);c.textContent="✓";setTimeout(()=>c.textContent="⧉",1200);};row.appendChild(c);}
 function addTyping(){$("welcome")?.remove();const r=document.createElement("div");r.className="row2 bot";r.innerHTML='<i class="orb av"></i><div class="msg bot typing"><span></span><span></span><span></span></div>';$("chat").appendChild(r);scrollChat();return r;}
@@ -416,15 +600,20 @@ function listen(){
 }
 
 /* Fragen */
+const UNDO_RE=/rückgängig|rueckgaengig|\bundo\b|letzte[sn]?\s+(bild|ding|zeichnung|block)\s+(löschen|entfernen|weg)/i;
 const SAVE_RE=/(speicher|sicher|exportier|download|herunterlad).{0,40}(galerie|bild|foto|whiteboard|tafel)|galerie/i;
 function setThink(t,on){$("thinkTxt").textContent=t;$("think").classList.toggle("on",on);}
 const FATAL=["key","limit","netz"];
-async function ask(text){
+async function ask(text,label){
   text=text.trim();if(!text||busy)return;
-  busy=true;$("inp").value="";let reply="",paintP=Promise.resolve();
+  busy=true;$("inp").value="";$("fol").innerHTML="";let reply="",paintP=Promise.resolve();
   try{
     if(mode==="wb"){
-      if(SAVE_RE.test(text)){
+      if(!label&&UNDO_RE.test(text)){
+        const ok=await undoLast();
+        reply=ok?"Alles klar, ich habe das letzte Bild entfernt.":"Es gibt nichts zum Rückgängigmachen.";
+        typeInto($("sayTxt"),reply);
+      }else if(!label&&SAVE_RE.test(text)){
         const ok=await exportImage();
         reply=ok?"Fertig, ich habe das Whiteboard als Bild gespeichert.":"Auf dem Whiteboard ist noch nichts, das ich speichern könnte.";
         typeInto($("sayTxt"),reply);
@@ -432,7 +621,7 @@ async function ask(text){
         if(MATH_RE.test(text))setTheme("math");
         setState("überlegt","think");setThink("TITANOX überlegt …",true);
         const hist=wbHist.slice(-6);let plan={};
-        try{plan=parseJson(await call([{role:"system",content:PLAN_SYS},...hist,{role:"user",content:text}],true,{effort:"medium",max:5000}));}
+        try{plan=parseJson(await call([{role:"system",content:PLAN_SYS},...hist,{role:"user",content:text}],true,{effort:"medium",max:6000}));}
         catch(e){if(FATAL.includes(e.message))throw e;log("Plan fehlgeschlagen: "+e.message);}
         if(plan.theme)setTheme(plan.theme==="math"?"math":"plain");
         let facts="";
@@ -443,21 +632,39 @@ async function ask(text){
         }
         setThink("TITANOX plant das Bild …",true);setState("zeichnet","think");
         const h=Math.max(600,Math.min(3000,parseInt(plan.height)||900));
-        const brief=`Anfrage: ${text}\nHöhe H: ${h}\nBauplan:\n${plan.plan||"(kein Plan, plane selbst)"}`+(facts?`\nFakten aus dem Web (nutze sie):\n${facts}`:"");
+        const kind=String(plan.kind||"zeichnung").toLowerCase();
+        const musts=Array.isArray(plan.musts)?plan.musts.join("; "):"";
+        const avoid=Array.isArray(plan.avoid)?plan.avoid.join("; "):"";
+        const rules=kind.includes("zettel")?NOTE_RULES:kind.includes("mathe")?MATH_RULES:kind.includes("diagramm")?DIAG_RULES:"";
+        const brief=`Anfrage: ${text}\nArt: ${kind}\nHöhe H: ${h}\nVorgaben des Nutzers (strikt einhalten): ${musts||"keine besonderen"}\nNICHT zeichnen: ${avoid||"alles, was nicht verlangt wurde"}\nBauplan:\n${plan.plan||"(kein Plan, plane selbst)"}`+(rules?`\n${rules}`:"")+(facts?`\nFakten aus dem Web (nutze sie):\n${facts}`:"");
         let o=null;
         for(const eff of ["medium","low"]){
-          try{o=parseJson(await call([{role:"system",content:DRAW_SYS},...hist,{role:"user",content:brief}],true,{effort:eff,max:14000}));break;}
+          try{o=parseJson(await call([{role:"system",content:DRAW_SYS},...hist,{role:"user",content:brief}],true,{effort:eff,max:20000,temp:0.4}));break;}
           catch(e){if(e.message!=="parse")throw e;}
         }
         if(!o)throw new Error("parse");
+        if(qcOn&&o.svg){
+          try{
+            setThink("TITANOX prüft ihr Bild …",true);setState("prüft","think");
+            const c=await critique(o.svg,text,musts);
+            if(c&&c.ok===false&&Array.isArray(c.probleme)&&c.probleme.length){
+              setThink("TITANOX verbessert das Bild …",true);setState("verbessert","think");
+              const r2=await refine(o,c.probleme,brief,hist);
+              if(r2&&r2.svg)o={...o,svg:r2.svg,follow:o.follow||r2.follow};
+            }
+          }catch(e){log("Qualitäts-Check: "+e.message);}
+        }
         setThink("",false);
         reply=o.say||"Fertig.";
         typeInto($("sayTxt"),reply);
-        if(o.svg)paintP=paintBlock(o.svg).catch(e=>log("Malen: "+e.message));
-        wbHist.push({role:"user",content:text},{role:"assistant",content:reply});
+        if(o.svg)paintP=paintBlock(o.svg,label||text).catch(e=>log("Malen: "+e.message));
+        chips((Array.isArray(o.follow)?o.follow:[]).slice(0,3).map(String),$("fol"));
+        wbHist.push({role:"user",content:text.slice(0,2500)},{role:"assistant",content:reply});
       }
     }else{
-      addMsg("me",text);chatHist.push({role:"user",content:text});setState("denkt nach","think");
+      const mb=addMsg("me",label||text);
+      if(pendingThumb){const im=document.createElement("img");im.src=pendingThumb;im.className="th";mb.prepend(im);pendingThumb=null;}
+      chatHist.push({role:"user",content:text});setState("denkt nach","think");
       const t=addTyping();let a;
       try{a=await call([{role:"system",content:CHAT_SYS},...chatHist.slice(-12)],false,{search:webOn,max:3000});}finally{t.remove();}
       reply=a;addMsg("bot",a,true);chatHist.push({role:"assistant",content:a});
@@ -492,13 +699,100 @@ $("mWb").onclick=()=>setMode("wb");$("mChat").onclick=()=>setMode("chat");
 $("mSave").onclick=()=>{exportImage().then(ok=>{if(!ok)typeInto($("sayTxt"),"Auf dem Whiteboard ist noch nichts, das ich speichern könnte.")})};
 $("skip").onclick=()=>{skip=true};
 $("mWeb").onclick=()=>{webOn=!webOn;$("mWeb").textContent=webOn?"🌐 Websuche: an":"🌐 Websuche: aus";};
-$("mClear").onclick=()=>{wbHist=[];chatHist=[];setTheme("plain");skip=true;$("sheet").innerHTML="";$("hint").classList.remove("hidden");
+$("mClear").onclick=()=>{wbHist=[];chatHist=[];setTheme("plain");skip=true;$("sheet").innerHTML="";cam={x:0,y:0,k:1};applyCam();$("fol").innerHTML="";$("hint").classList.remove("hidden");
   showWelcome();typeInto($("sayTxt"),"Alles gelöscht. Was als Nächstes?");};
 $("mDbg").onclick=showDbg;
 $("dbgClose").onclick=()=>$("dbg").classList.remove("open");
 $("dbgCopy").onclick=()=>{$("dbgTxt").select();try{navigator.clipboard.writeText($("dbgTxt").value)}catch{document.execCommand("copy")};$("dbgCopy").textContent="Kopiert ✓";setTimeout(()=>$("dbgCopy").textContent="Kopieren",1500);};
 $("dbgTest").onclick=async()=>{$("dbgTest").textContent="Teste …";await selfTest();$("dbgTest").textContent="Verbindung testen";showDbg();};
-chips(["Mal mir ein Haus","Erkläre die Bruchrechnung","Löse 2x + 6 = 14","Wie funktioniert Photosynthese?"],$("wbChips"));
+const cw=()=>[$("board").clientWidth/2,$("board").clientHeight/2];
+$("zIn").onclick=()=>{follow=false;zoomAt(1.3,...cw());};
+$("zOut").onclick=()=>{follow=false;zoomAt(1/1.3,...cw());};
+$("zFit").onclick=()=>{follow=false;fitAll();};
+$("bPrev").onclick=()=>stepBlock(-1);$("bNext").onclick=()=>stepBlock(1);
+$("bUndo").onclick=()=>{undoLast();};
+const PAPERS=[["auto","automatisch"],["plain","weiß"],["math","kariert"],["dots","Punkte"],["lined","liniert"]];
+$("mPaper").onclick=()=>{const i=(PAPERS.findIndex(p=>p[0]===paperPref)+1)%PAPERS.length;paperPref=PAPERS[i][0];
+  $("mPaper").textContent="📄 Papier: "+PAPERS[i][1];setTheme(paperPref==="auto"?"plain":paperPref,true);};
+const SPEEDS=[["🐢","langsam",1.7],["🚶","normal",1],["🐇","schnell",0.45]];let spI=1;
+$("mSpeed").onclick=()=>{spI=(spI+1)%3;speedMul=SPEEDS[spI][2];$("mSpeed").textContent=SPEEDS[spI][0]+" Maltempo: "+SPEEDS[spI][1];};
+/* Blatt scannen */
+let scanImgs=[],scanTimer=null,pendingThumb=null;
+const VISION_MODELS=["qwen/qwen3.8-27b","meta-models/muse-spark-open"];
+const SCAN_PROMPT=`Du bist ein extrem genauer Scanner (OCR). Lies das Blatt auf dem Foto vollständig und exakt ab. Löse und erkläre NICHTS.
+Regeln: Reihenfolge und Nummerierung genau beibehalten (Aufgabe 1, 2, a), b) ...). Zahlen, Vorzeichen, Einheiten und Rechenzeichen Zeichen für Zeichen übernehmen. Mathe in klarer Textschreibweise (z. B. 3/4, x^2, √(16), ·, ÷, ≤). Tabellen als Zeilen mit |. Skizzen, Diagramme und Bilder kurz in Klammern beschreiben, mit allen sichtbaren Beschriftungen und Maßen. Handgeschriebenes mit abschreiben und mit (handschriftlich) kennzeichnen. Unsichere oder unleserliche Stellen als [?] markieren, nichts erfinden und nichts ergänzen. Bei mehreren Bildern: Seite 1, Seite 2 usw. der Reihe nach. Gib NUR den abgelesenen Text aus.`;
+function scanChip(box){const b=document.createElement("button");b.className="chip";b.textContent="📷 Hausaufgabe scannen";b.onclick=openScan;box.appendChild(b);}
+function scanView(v){$("sPick").classList.toggle("hidden",v!=="pick");$("sView").classList.toggle("hidden",v==="pick");}
+function scanReset(){clearInterval(scanTimer);scanImgs=[];scanView("pick");$("sImgs").innerHTML="";$("sStat").textContent="";
+  $("sTxt").classList.add("hidden");$("sAct").classList.add("hidden");$("sFrame").classList.remove("done","stop");}
+function openScan(){scanReset();$("scan").classList.add("open");}
+function prep(file){
+  return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();
+    im.onload=()=>{const sc=Math.min(1,1800/Math.max(im.naturalWidth,im.naturalHeight));
+      const c=document.createElement("canvas");c.width=Math.round(im.naturalWidth*sc);c.height=Math.round(im.naturalHeight*sc);
+      const x=c.getContext("2d");try{x.filter="contrast(1.12) brightness(1.04)";}catch{}
+      x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL("image/jpeg",0.9));};
+    im.onerror=()=>no(new Error("Bild nicht lesbar"));im.src=u;});
+}
+async function visionRead(urls){
+  const msgs=[{role:"user",content:[{type:"text",text:SCAN_PROMPT},...urls.map(u=>({type:"image_url",image_url:{url:u}}))]}];
+  let last="?";
+  for(const m of VISION_MODELS){
+    let r;
+    try{
+      r=await post(m,msgs,false,{temperature:0.1,max_tokens:4000,reasoning_format:"hidden"});
+      if(r.status===400){log("Vision "+m+" 400: "+(await r.clone().text()).slice(0,300));r=await post(m,msgs,false,{temperature:0.1,max_tokens:4000});}
+    }catch(e){log("Netzwerkfehler (Scan) bei "+m+": "+e);throw new Error("netz");}
+    if(r.ok){
+      const d=await r.json();const t=(d.choices[0].message.content||"").replace(/<think>[\s\S]*?<\/think>/g,"").trim();
+      if(t)return t;last="leer";continue;
+    }
+    log("Vision "+m+" → "+r.status+" "+(await r.text()).slice(0,300));
+    if(r.status===401||r.status===403)throw new Error("key");
+    if(r.status===429||r.status===413)throw new Error("limit");
+    last=r.status;
+  }
+  throw new Error("scan"+last);
+}
+async function scanFiles(files){
+  files=[...files].filter(f=>/^image\//.test(f.type)||/\.(heic|heif|jpe?g|png|webp)$/i.test(f.name)).slice(0,3);
+  if(!files.length)return;
+  scanReset();scanView("view");
+  const steps=["Blatt wird ausgerichtet …","Schrift wird erkannt …","Formeln und Zahlen werden geprüft …","Fast fertig …"];let si=0;
+  $("sStat").textContent=steps[0];
+  scanTimer=setInterval(()=>{si=Math.min(si+1,steps.length-1);$("sStat").textContent=steps[si];},1800);
+  try{
+    for(const f of files){const u=await prep(f);scanImgs.push(u);const im=document.createElement("img");im.src=u;$("sImgs").appendChild(im);}
+    const t=await visionRead(scanImgs);
+    clearInterval(scanTimer);$("sFrame").classList.add("done");
+    $("sStat").textContent="✓ Gelesen. Prüfe den Text: Stellen mit [?] sind unsicher, du kannst alles ändern. Dann wähle unten.";
+    $("sTxt").value=t;$("sTxt").classList.remove("hidden");$("sAct").classList.remove("hidden");
+  }catch(e){
+    clearInterval(scanTimer);log("Scan: "+e.message);$("sFrame").classList.add("stop");$("sPick").classList.remove("hidden");
+    $("sStat").textContent=e.message==="limit"?"Ich kann gerade nicht scannen. Bitte warte einfach 5 Minuten oder so.":e.message==="key"?"Der API-Key wird abgelehnt.":e.message==="netz"?"Keine Verbindung zu Groq. Prüfe dein Internet.":"Das Scannen hat nicht geklappt ("+e.message+"). Versuch es mit einem scharfen, hellen Foto nochmal. Infos stehen unter ⚙️ → Fehler-Info.";
+  }
+}
+function fromScan(kind){
+  const t=$("sTxt").value.trim();
+  if(!t){$("sStat").textContent="Da steht noch kein Text.";return;}
+  if(busy){$("sStat").textContent="Einen Moment, TITANOX ist noch beschäftigt.";return;}
+  const task=kind==="explain"
+    ?"Erkläre mir diese Aufgaben von meinem Blatt ausführlich und detailliert, Schritt für Schritt, sodass ich es selbst verstehe. Löse sie nicht nur, sondern erkläre den Gedankengang und die Regeln dahinter. Bei mehreren Aufgaben: jede in einem eigenen nummerierten Abschnitt."
+    :"Löse diese Aufgaben von meinem Blatt vollständig mit Rechenweg und deutlich markiertem Ergebnis. Bei mehreren Aufgaben: jede in einem eigenen nummerierten Abschnitt.";
+  pendingThumb=scanImgs[0]||null;
+  $("scan").classList.remove("open");
+  ask(task+"\n\nAufgaben vom Blatt (abgelesen, [?] = unsicher):\n"+t,kind==="explain"?"📄 Blatt erklären":"📄 Blatt lösen");
+}
+$("scanBtn").onclick=openScan;$("mScan").onclick=openScan;
+$("sClose").onclick=()=>{clearInterval(scanTimer);$("scan").classList.remove("open");};
+$("sCam").onclick=()=>$("fCam").click();$("sGal").onclick=()=>$("fGal").click();
+$("fCam").onchange=e=>{scanFiles(e.target.files);e.target.value="";};
+$("fGal").onchange=e=>{scanFiles(e.target.files);e.target.value="";};
+$("sExp").onclick=()=>fromScan("explain");$("sSol").onclick=()=>fromScan("solve");
+let qcOn=true;
+$("mQc").onclick=()=>{qcOn=!qcOn;$("mQc").textContent=qcOn?"✨ Qualitäts-Check: an":"✨ Qualitäts-Check: aus";};
+applyCam();
+chips(["Mal mir ein Haus","Erkläre die Bruchrechnung","Löse 2x + 6 = 14","Wie funktioniert Photosynthese?"],$("wbChips"));scanChip($("wbChips"));
 showWelcome();
 </script>
 </body>
