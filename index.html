@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>TITANOX</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E✏️%3C/text%3E%3C/svg%3E">
 <style>
 :root{--bg:#12102b;--panel:#1c1941;--line:#2e2a63;--ink:#f1efff;--dim:#9a96cf;--a:#3dd6f5;--b:#ff5c7a;--hand:"Segoe Script","Bradley Hand","Snell Roundhand","Brush Script MT",cursive}
 *{box-sizing:border-box;margin:0}
@@ -117,6 +118,12 @@ body.chatmode #chat{display:flex}
 .sp{position:absolute;font-size:20px;opacity:0;animation:spk 1s forwards}
 @keyframes spk{0%{opacity:0;transform:scale(0) rotate(0)}50%{opacity:1;transform:scale(1.3) rotate(90deg)}100%{opacity:0;transform:scale(.6) rotate(180deg) translateY(-20px)}}
 @media (prefers-reduced-motion:reduce){.aurora i,.orb{animation:none}}
+#dbg{position:fixed;inset:0;z-index:30;background:rgba(8,6,24,.85);display:none;align-items:center;justify-content:center;padding:14px}
+#dbg.open{display:flex;animation:pop .25s both}
+#dbg .box{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;width:100%;max-width:560px;max-height:88vh;display:flex;flex-direction:column;gap:10px}
+#dbg textarea{flex:1;min-height:200px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px;font-size:12px;font-family:monospace;resize:none}
+#dbg .row button{flex:1;border:0;border-radius:12px;padding:11px;font-weight:700;cursor:pointer;background:var(--line);color:var(--ink)}
+#dbg .row button.p{background:linear-gradient(135deg,var(--a),var(--b));color:#12102b}
 </style>
 </head>
 <body>
@@ -129,6 +136,9 @@ body.chatmode #chat{display:flex}
  <div class="s">Dein KI-Whiteboard</div>
 </div>
 
+<div id="dbg"><div class="box"><b>🐞 Fehler-Info</b>
+ <textarea id="dbgTxt" readonly></textarea>
+ <div class="row"><button class="p" id="dbgTest">Verbindung testen</button><button id="dbgCopy">Kopieren</button><button id="dbgClose">Schließen</button></div></div></div>
 <div id="app">
  <header>
   <div class="logo">Titanox</div>
@@ -138,6 +148,7 @@ body.chatmode #chat{display:flex}
   <button id="mWb" class="act">🧠 Whiteboard-Modus</button>
   <button id="mChat">💬 Chat-Modus</button>
   <button id="mSave">⬇️ Whiteboard als Bild speichern</button>
+  <button id="mDbg">🐞 Fehler-Info</button>
   <button id="mClear">🧹 Alles löschen</button>
  </div>
  <main>
@@ -178,33 +189,67 @@ const WB_SYS=`Du bist TITANOX, eine brillante KI auf einem Whiteboard. Du antwor
 Bei reinen Fragen zeichne ein hilfreiches Schema. Bei "weiter", "ergänze" o. Ä. übernimm das bisherige SVG und erweitere es.`;
 const CHAT_SYS="Du bist TITANOX, eine freundliche, schlaue und witzige KI. Antworte auf Deutsch, klar und hilfreich. Du darfst **fett**, `code` und Codeblöcke verwenden.";
 
+const DBG=[];
+function log(t){DBG.push(new Date().toLocaleTimeString()+"  "+t);}
+const MODELS_URL="https://api.groq.com/openai/v1/models";
 async function post(model,messages,json,extra){
   const body=Object.assign({model,messages,temperature:json?0.6:0.7,max_tokens:json?8000:3000},extra||{});
   if(json)body.response_format={type:"json_object"};
   return fetch(URL_,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+KEY},body:JSON.stringify(body)});
 }
-async function call(messages,json){
-  const list=okModel?[okModel]:MODELS;let last="?";
+async function tryModel(m,messages,json){
+  let r=await post(m,messages,json,m.startsWith("openai/")?{reasoning_effort:"low"}:{});
+  if(r.status===400){log(m+" 400: "+(await r.clone().text()).slice(0,300));r=await post(m,messages,json,{});}
+  if(r.status===400&&json){log(m+" 400 ohne Extras: "+(await r.clone().text()).slice(0,300));r=await post(m,messages,false,{});}
+  return r;
+}
+async function runModels(list,messages,json){
   for(const m of list){
     let r;
-    try{
-      r=await post(m,messages,json,m.startsWith("openai/")?{reasoning_effort:"low"}:{});
-      if(r.status===400)r=await post(m,messages,json,{});
-      if(r.status===400&&json){r=await post(m,messages,false,{});}
-    }catch(e){throw new Error("netz");}
+    try{r=await tryModel(m,messages,json);}catch(e){log("Netzwerkfehler bei "+m+": "+e);throw new Error("netz");}
+    if(r.ok){const d=await r.json();okModel=m;return d.choices[0].message.content||"";}
+    const t=(await r.text()).slice(0,400);log(m+" → "+r.status+" "+t);
     if(r.status===401||r.status===403)throw new Error("key");
     if(r.status===429||r.status===413)throw new Error("limit");
-    if(r.ok){const d=await r.json();okModel=m;return d.choices[0].message.content||"";}
-    last=r.status;
+    runModels.last=r.status;
   }
-  throw new Error("http"+last);
+  return null;
+}
+async function call(messages,json){
+  let res=await runModels(okModel?[okModel]:MODELS,messages,json);
+  if(res!==null)return res;
+  try{
+    const lr=await fetch(MODELS_URL,{headers:{Authorization:"Bearer "+KEY}});
+    log("Modellliste → "+lr.status);
+    if(lr.ok){
+      const ids=(await lr.json()).data.map(x=>x.id).filter(id=>/gpt-oss|qwen|llama|kimi|gemma/i.test(id)&&!/guard|whisper|tts|orpheus|safeguard/i.test(id)&&!MODELS.includes(id));
+      log("Gefundene Modelle: "+ids.join(", "));
+      res=await runModels(ids.slice(0,6),messages,json);
+      if(res!==null)return res;
+    }
+  }catch(e){if(["key","limit","netz"].includes(e.message))throw e;log("Modellliste Fehler: "+e);}
+  throw new Error("http"+runModels.last);
 }
 function parseJson(raw){
   try{return JSON.parse(raw)}catch{}
   const a=raw.indexOf("{"),b=raw.lastIndexOf("}");
   if(a>=0&&b>a){try{return JSON.parse(raw.slice(a,b+1))}catch{}}
+  log("JSON nicht lesbar. Anfang der Antwort: "+raw.slice(0,300));
   throw new Error("parse");
 }
+async function selfTest(){
+  log("--- Test --- Seite: "+location.protocol+"//"+(location.host||"(lokale Datei)")+" | Key-Länge: "+KEY.length);
+  try{const r=await fetch(MODELS_URL,{headers:{Authorization:"Bearer "+KEY}});const t=await r.text();
+    log("GET /models → "+r.status);
+    if(r.ok)log("Modelle: "+JSON.parse(t).data.map(x=>x.id).join(", "));else log(t.slice(0,400));
+  }catch(e){log("GET /models Netzwerkfehler: "+e);}
+  for(const m of MODELS){
+    try{const r=await post(m,[{role:"user",content:"Sag Hallo"}],false,{});const t=await r.text();log("Chat "+m+" → "+r.status+" "+t.slice(0,250));}
+    catch(e){log("Chat "+m+" Netzwerkfehler: "+e);}
+  }
+  log("--- Ende ---");
+}
+function showDbg(){$("dbgTxt").value=DBG.length?DBG.join("\n"):"Noch keine Fehler. Tippe auf „Verbindung testen“.";$("dbg").classList.add("open");$("dbgTxt").scrollTop=1e9;}
 
 /* Hilfen */
 function typeInto(el,text,done,tick){
@@ -323,8 +368,8 @@ async function ask(text){
       reply=a;addMsg("bot",a,true);chatHist.push({role:"assistant",content:a});
     }
   }catch(e){
-    $("think").classList.remove("on");
-    reply=e.message==="limit"?LIMIT_MSG:e.message==="key"?"Der API-Key wird abgelehnt (Fehler 401). Prüfe den Key bei Groq.":e.message==="netz"?"Keine Verbindung zu Groq. Öffne die Datei direkt im Browser und prüfe dein Internet.":"Das hat gerade nicht geklappt ("+e.message+"). Versuch es bitte gleich nochmal.";
+    $("think").classList.remove("on");log("Fehler: "+e.message);
+    reply=e.message==="limit"?LIMIT_MSG:e.message==="key"?"Der API-Key wird abgelehnt (Fehler 401). Prüfe den Key bei Groq.":e.message==="netz"?"Keine Verbindung zu Groq. Öffne die Datei direkt im Browser und prüfe dein Internet.":"Das hat gerade nicht geklappt ("+e.message+"). Tippe auf ⚙️ → Fehler-Info und schick mir den Text.";
     if(mode==="wb")typeInto($("sayTxt"),reply);else addMsg("bot",reply,true);
   }
   setState("bereit","");
@@ -351,6 +396,10 @@ $("mSave").onclick=exportPng;$("dl").onclick=exportPng;
 $("mClear").onclick=()=>{lastSvg="";wbHist=[];chatHist=[];setTheme("plain");
   $("sheet").querySelector("svg")?.remove();$("hint").classList.remove("hidden");$("dl").classList.add("hidden");
   showWelcome();typeInto($("sayTxt"),"Alles gelöscht. Was als Nächstes?");};
+$("mDbg").onclick=showDbg;
+$("dbgClose").onclick=()=>$("dbg").classList.remove("open");
+$("dbgCopy").onclick=()=>{$("dbgTxt").select();try{navigator.clipboard.writeText($("dbgTxt").value)}catch{document.execCommand("copy")};$("dbgCopy").textContent="Kopiert ✓";setTimeout(()=>$("dbgCopy").textContent="Kopieren",1500);};
+$("dbgTest").onclick=async()=>{$("dbgTest").textContent="Teste …";await selfTest();$("dbgTest").textContent="Verbindung testen";showDbg();};
 chips(["Mal mir ein Haus","Erkläre die Bruchrechnung","Löse 2x + 6 = 14","Wie funktioniert Photosynthese?"],$("wbChips"));
 showWelcome();
 </script>
